@@ -162,6 +162,12 @@ let
       logo-shift-l = "move-right";
       # new windows go beside the focused one; this stacks them instead (and back)
       logo-e = "toggle-split";
+      # subgroups: N wraps the focused window in a new container (stacked, or side by side
+      # with shift), so the next window opens inside it; A selects the whole container,
+      # so move / mono / toggle-split act on the group
+      logo-n = "split-vertical";
+      logo-shift-n = "split-horizontal";
+      logo-a = "focus-parent";
       # tabs: G shows one window of the container at a time (or all again), Y/O step through it
       logo-g = "toggle-mono";
       logo-y = "focus-left";
