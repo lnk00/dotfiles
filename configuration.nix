@@ -107,7 +107,7 @@ in
   # its udev rule hands the Keebart 3w6's hidraw nodes (serial vial:f64c2b3c) to the seat user
   services.udev.packages = [ vial ];
 
-  nixpkgs.config.allowUnfreePredicate = pkg: lib.getName pkg == "claude-code";
+  nixpkgs.config.allowUnfreePredicate = pkg: builtins.elem (lib.getName pkg) [ "claude-code" "grok-build" ];
   # Jay has no setting to hide an idle cursor; the patch hides it after 5 s without
   # pointer input (CURSOR_HIDE_DELAY_NS) and the next motion, click or scroll brings it back.
   # It touches Jay's seat code, so a Jay update may need it rebased
@@ -124,6 +124,7 @@ in
     git
     curl
     claude-code
+    grok-build
     vial
   ];
   environment.variables.EDITOR = "hx";
