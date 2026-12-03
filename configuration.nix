@@ -41,7 +41,7 @@ in
   users.users.lnk0 = {
     isNormalUser = true;
     uid = 1000;
-    extraGroups = [ "wheel" "networkmanager" "video" "audio" "input" ];
+    extraGroups = [ "wheel" "networkmanager" "video" "audio" "input" "ydotool" ];
     hashedPasswordFile = "/var/lib/secrets/lnk0.hash";
   };
 
@@ -75,6 +75,10 @@ in
   # Jay runs Xwayland from PATH, for X11 apps like Vial
   programs.xwayland.enable = true;
   programs.dconf.enable = true;
+  # mouse mode's selection (home/jay.nix) holds the left button down through ydotoold's
+  # uinput device: Jay lets go of a virtual pointer's buttons when the client exits, so
+  # wlrctl can't hold one. Its socket is for the ydotool group (users.users.lnk0)
+  programs.ydotool.enable = true;
 
   fonts.enableDefaultPackages = true;
   fonts.packages = [ pkgs.nerd-fonts.jetbrains-mono ];
@@ -110,6 +114,8 @@ in
   nixpkgs.config.allowUnfreePredicate = pkg: builtins.elem (lib.getName pkg) [ "claude-code" "grok-build" ];
   # Jay has no setting to hide an idle cursor; the patch hides it after 5 s without
   # pointer input (CURSOR_HIDE_DELAY_NS) and the next motion, click or scroll brings it back.
+  # Virtual pointers (wlrctl, wl-kbptr) count as pointer input, and while
+  # $XDG_RUNTIME_DIR/jay-cursor-pinned exists (mouse mode, home/jay.nix) it never hides.
   # It touches Jay's seat code, so a Jay update may need it rebased
   nixpkgs.overlays = [
     (final: prev: {

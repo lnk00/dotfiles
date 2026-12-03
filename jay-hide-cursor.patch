@@ -59,7 +59,7 @@ index c7f467d..867b5b6 100644
  
      pub fn id(&self) -> SeatId {
 diff --git a/src/ifs/wl_seat/event_handling.rs b/src/ifs/wl_seat/event_handling.rs
-index 3801595..8604241 100644
+index 3801595..ae9fe33 100644
 --- a/src/ifs/wl_seat/event_handling.rs
 +++ b/src/ifs/wl_seat/event_handling.rs
 @@ -64,6 +64,7 @@ use crate::tree::NodeBase;
@@ -70,17 +70,27 @@ index 3801595..8604241 100644
  use crate::utils::hash_map_ext::HashMapExt;
  use crate::utils::linkedlist::LinkedNode;
  use crate::utils::linkedlist::NodeRef;
-@@ -94,6 +95,9 @@ use std::rc::Weak;
+@@ -94,6 +95,19 @@ use std::rc::Weak;
  
  mod event_handling_dfs_g_fuse;
  
 +/// The cursor is hidden after this long without pointer or tablet input.
 +const CURSOR_HIDE_DELAY_NS: u64 = 5_000_000_000;
 +
++/// While this file exists in `$XDG_RUNTIME_DIR` the cursor is never hidden: input modes
++/// live in the config, not here, so a keyboard-driven pointer mode pins the cursor with
++/// it. Checked only when the hide delay runs out.
++const CURSOR_PIN_FILE: &str = "jay-cursor-pinned";
++
++fn cursor_pinned() -> bool {
++    std::env::var_os("XDG_RUNTIME_DIR")
++        .is_some_and(|dir| std::path::Path::new(&dir).join(CURSOR_PIN_FILE).exists())
++}
++
  #[derive(Default)]
  pub struct NodeSeatState {
      pointer_foci: SmallMap<SeatId, Rc<WlSeatGlobal>, 1>,
-@@ -399,6 +403,7 @@ impl WlSeatGlobal {
+@@ -399,6 +413,7 @@ impl WlSeatGlobal {
              | InputEvent::PinchEnd { .. }
              | InputEvent::HoldBegin { .. }
              | InputEvent::HoldEnd { .. } => {
@@ -88,7 +98,7 @@ index 3801595..8604241 100644
                  self.pointer_cursor.activate();
              }
              InputEvent::Key { .. } => {}
-@@ -408,8 +413,9 @@ impl WlSeatGlobal {
+@@ -408,8 +423,9 @@ impl WlSeatGlobal {
              InputEvent::Axis120 { .. } => {}
              InputEvent::SwitchEvent { .. } => {}
              InputEvent::TabletToolAdded { .. } => {}
@@ -100,7 +110,7 @@ index 3801595..8604241 100644
              InputEvent::TabletToolRemoved { .. } => {}
              InputEvent::TabletPadButton { .. } => {}
              InputEvent::TabletPadModeSwitch { .. } => {}
-@@ -1486,6 +1492,38 @@ impl WlSeatGlobal {
+@@ -1486,6 +1502,50 @@ impl WlSeatGlobal {
          });
          self.key_repeater.set(Some(handle));
      }
@@ -110,6 +120,14 @@ index 3801595..8604241 100644
 +        if self.cursor_hidden.replace(false) {
 +            self.cursor_shown.trigger();
 +        }
++    }
++
++    /// Virtual pointers (wlrctl, wl-kbptr) feed the seat directly and never pass through
++    /// `event`, so they report their input here to show the cursor and restart the
++    /// hide timer, like a physical pointer.
++    pub fn virtual_pointer_used(&self) {
++        self.pointer_used();
++        self.pointer_cursor.activate();
 +    }
 +
 +    /// Hides the cursor once the pointer has been idle for `CURSOR_HIDE_DELAY_NS`.
@@ -129,6 +147,10 @@ index 3801595..8604241 100644
 +                    }
 +                    continue;
 +                }
++                if cursor_pinned() {
++                    slf.last_pointer_ns.set(slf.state.now_nsec());
++                    continue;
++                }
 +                slf.cursor_hidden.set(true);
 +                slf.cursor_user_group.deactivate();
 +                slf.cursor_shown.triggered().await;
@@ -139,3 +161,15 @@ index 3801595..8604241 100644
  }
  
  // Button callbacks
+diff --git a/src/ifs/zwlr_virtual_pointer_v1.rs b/src/ifs/zwlr_virtual_pointer_v1.rs
+index c943e0f..7aad158 100644
+--- a/src/ifs/zwlr_virtual_pointer_v1.rs
++++ b/src/ifs/zwlr_virtual_pointer_v1.rs
+@@ -106,6 +106,7 @@ impl ZwlrVirtualPointerV1RequestHandler for ZwlrVirtualPointerV1 {
+         fn ms_to_us(ms: u32) -> u64 {
+             ms as u64 * 1_000
+         }
++        self.seat.virtual_pointer_used();
+         let mut axis_time = None;
+         while let Some(ev) = self.events.pop() {
+             match ev {

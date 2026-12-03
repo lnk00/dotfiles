@@ -43,6 +43,93 @@ let
 
   exec = cmd: { type = "exec"; exec = cmd; };
 
+  # what mouse mode (SUPER+M) does outside Jay's mode stack. Jay shows nothing when a
+  # mode is on, so a notification stays up while it is, and says when a selection holds
+  # the button. The hide-cursor patch (configuration.nix) can't see modes either, so the
+  # pin file keeps the cursor up; a zero move through the virtual pointer brings it back
+  # at once if it was hidden.
+  # Selecting holds the left button down through ydotoold (configuration.nix): Jay lets
+  # go of a virtual pointer's buttons when its client exits, and wlrctl exits after each
+  # command. Jay drags with a button from one device and moves from another
+  mouseMode = pkgs.writeShellApplication {
+    name = "mouse-mode";
+    runtimeInputs = with pkgs; [ coreutils libnotify mako wlrctl ydotool ];
+    text = ''
+      pin="$XDG_RUNTIME_DIR/jay-cursor-pinned"
+      id="$XDG_RUNTIME_DIR/mouse-mode-note"
+      export YDOTOOL_SOCKET=/run/ydotoold/socket
+      keys="hjkl move (shift finer, ctrl scrolls) · f d s click left right middle · v selects · Esc leaves"
+
+      # shows the note in place of the one already up
+      note() {
+        local replace=()
+        if [ -f "$id" ]; then replace=(-r "$(cat "$id")"); fi
+        notify-send -p -t 0 "''${replace[@]}" "$@" > "$id.new"
+        mv "$id.new" "$id"
+      }
+
+      case "''${1:-}" in
+        on)
+          touch "$pin"
+          wlrctl pointer move 0 0 || true
+          note "Mouse mode" "$keys"
+          ;;
+        # ydotool's 0x40 is the left button down, 0x80 up
+        select)
+          ydotool click 0x40
+          note "Mouse mode · selecting" "hjkl extend the selection · v or f let go · Esc leaves"
+          ;;
+        release)
+          ydotool click 0x80
+          note "Mouse mode" "$keys"
+          ;;
+        off)
+          # Esc can leave mid-selection; the kernel drops a release of a button that isn't down
+          ydotool click 0x80 || true
+          if [ -f "$id" ]; then
+            makoctl dismiss -n "$(cat "$id")" || true
+            rm -f "$id"
+          fi
+          rm -f "$pin"
+          ;;
+      esac
+    '';
+  };
+  mouseModeDo = arg: exec [ "${mouseMode}/bin/mouse-mode" arg ];
+  enterMouseMode = [ { type = "push-mode"; name = "mouse"; } (mouseModeDo "on") ];
+  leaveMouseMode = [ "pop-mode" (mouseModeDo "off") ];
+
+  # the keys that leave mouse mode. Jay matches shortcuts before wl-kbptr gets a key, so
+  # its labels would hit mouse mode's keys: SUPER+C and SUPER+SHIFT+C leave it first
+  mouseModeExits = {
+    Escape = leaveMouseMode;
+    logo-m = leaveMouseMode;
+    logo-c = leaveMouseMode ++ [ (exec [ "kbptr" "window" ]) ];
+    logo-shift-c = leaveMouseMode ++ [ (exec [ "kbptr" "screen" ]) ];
+  };
+
+  # Jay has no action that moves the pointer; wlrctl does it through the virtual-pointer
+  # protocol (clients below)
+  pointer = args: exec ([ "${pkgs.wlrctl}/bin/wlrctl" "pointer" ] ++ args);
+
+  # in mouse mode h/j/k/l move the pointer 20px a step, 4px with shift, and with ctrl
+  # scroll 20px instead; held, they repeat at the keyboard's rate (75 a second)
+  mouseMoves = lib.concatMapAttrs
+    (key: d:
+      let
+        x = builtins.elemAt d 0;
+        y = builtins.elemAt d 1;
+        held = action: { inherit action; repeat = true; };
+        by = n: [ (toString (n * x)) (toString (n * y)) ];
+      in
+      {
+        ${key} = held (pointer ([ "move" ] ++ by 20));
+        "shift-${key}" = held (pointer ([ "move" ] ++ by 4));
+        # wlrctl takes the vertical amount first
+        "ctrl-${key}" = held (pointer ([ "scroll" ] ++ lib.reverseList (by 20)));
+      })
+    { h = [ (-1) 0 ]; j = [ 0 1 ]; k = [ 0 (-1) ]; l = [ 1 0 ]; };
+
   # SUPER+1..5 shows a workspace, SUPER+SHIFT+1..5 sends the focused window there
   workspaceKeys = lib.listToAttrs (lib.concatMap
     (i:
@@ -136,6 +223,11 @@ let
 
     on-graphics-initialized = [
       (exec [ "${pkgs.wl-clipboard}/bin/wl-paste" "--watch" "${pkgs.cliphist}/bin/cliphist" "store" ])
+      # Jay starts graphical-session.target but never stops it, so voxtype outlives a
+      # logout. Its recording card then reconnects while the next Jay is still starting,
+      # finds no GPU and stays up without ever drawing. Restarting it here, once
+      # graphics are up, brings the card back on the new session. The model reloads in ~3 s
+      (exec [ "systemctl" "--user" "restart" "voxtype.service" ])
     ];
 
     shortcuts = {
@@ -151,7 +243,8 @@ let
         { type = "toggle-overlay"; name = "browser"; }
         (exec "${zenLaunch}/bin/zen-launch")
       ];
-      logo-m = "quit";
+      # mouse mode, see modes.mouse; Jay has no quit key (`jay quit` from a shell)
+      logo-m = enterMouseMode;
       logo-h = "focus-left";
       logo-j = "focus-down";
       logo-k = "focus-up";
@@ -185,15 +278,41 @@ let
       # keyboard pointer (kbptr.nix). C labels what's clickable in the focused window and
       # clicks the one typed. SHIFT+C narrows a grid over the whole screen down to a point:
       # Enter moves the pointer there, g / h / b click left / right / middle.
-      # Backspace steps back, Esc cancels
-      logo-c = exec "kbptr-window";
-      logo-shift-c = exec "wl-kbptr";
+      # Backspace steps back, Esc cancels. Neither works over the browser overlay
+      logo-c = exec [ "kbptr" "window" ];
+      logo-shift-c = exec [ "kbptr" "screen" ];
     } // workspaceKeys // vts;
 
     # width in steps of 5% of the 2560px screen, split between both edges, held to repeat
     complex-shortcuts = {
       logo-ctrl-h = { action = { type = "resize"; dx1 = 64; dx2 = -64; }; repeat = true; };
       logo-ctrl-l = { action = { type = "resize"; dx1 = -64; dx2 = 64; }; repeat = true; };
+    };
+
+    # mouse mode: the keyboard drives the pointer until Esc or SUPER+M. h/j/k/l move
+    # (mouseMoves above), f / d / s click left / right / middle, w warps the pointer to
+    # the middle of the focused window, v starts a selection (mouse-select below).
+    # Every other key goes to the app as usual and the SUPER shortcuts still work
+    modes.mouse = {
+      shortcuts = {
+        f = pointer [ "click" "left" ];
+        d = pointer [ "click" "right" ];
+        s = pointer [ "click" "middle" ];
+        w = "warp-mouse-to-focus";
+        v = [ { type = "push-mode"; name = "mouse-select"; } (mouseModeDo "select") ];
+      } // mouseModeExits;
+      complex-shortcuts = mouseMoves;
+    };
+
+    # the left button stays down while mouse mode's keys move the pointer, so it drags:
+    # it selects text, and moves sliders, scrollbars and files. v or f lets go and
+    # stays in mouse mode; the keys that leave mouse mode let go too
+    modes.mouse-select = {
+      parent = "mouse";
+      shortcuts =
+        let release = [ "pop-mode" (mouseModeDo "release") ];
+        in { v = release; f = release; }
+          // lib.mapAttrs (_: action: [ "pop-mode" ] ++ action) mouseModeExits;
     };
 
     # touchpads (the Magic Trackpad): slower scrolling, and a press (not a tap) to click
@@ -225,10 +344,10 @@ let
         match.comm = "wtype";
         capabilities = [ "virtual-keyboard" ];
       }
-      # window-pick
+      # window-pick, and mouse mode's pointer moves and clicks
       {
         match.comm = "wlrctl";
-        capabilities = [ "foreign-toplevel-manager" ];
+        capabilities = [ "foreign-toplevel-manager" "virtual-pointer" ];
       }
       # kbptr.nix: wl-kbptr draws its labels on a layer, moves and clicks the pointer,
       # and captures the screen to find what's clickable
