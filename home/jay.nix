@@ -182,6 +182,12 @@ let
       # see it. SUPER+W starts and stops a hands-free take
       logo-r = "consume";
       logo-w = exec [ "voxtype" "record" "toggle" ];
+      # keyboard pointer (kbptr.nix). C labels what's clickable in the focused window and
+      # clicks the one typed. SHIFT+C narrows a grid over the whole screen down to a point:
+      # Enter moves the pointer there, g / h / b click left / right / middle.
+      # Backspace steps back, Esc cancels
+      logo-c = exec "kbptr-window";
+      logo-shift-c = exec "wl-kbptr";
     } // workspaceKeys // vts;
 
     # width in steps of 5% of the 2560px screen, split between both edges, held to repeat
@@ -223,6 +229,12 @@ let
       {
         match.comm = "wlrctl";
         capabilities = [ "foreign-toplevel-manager" ];
+      }
+      # kbptr.nix: wl-kbptr draws its labels on a layer, moves and clicks the pointer,
+      # and captures the screen to find what's clickable
+      {
+        match.comm = "wl-kbptr";
+        capabilities = [ "layer-shell" "virtual-pointer" "screencopy" ];
       }
       # screen sharing (configuration.nix): it captures through ext-image-copy-capture and
       # lists windows through ext-foreign-toplevel-list. nixpkgs wraps it

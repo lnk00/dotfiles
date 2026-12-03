@@ -18,6 +18,8 @@
     ./fastfetch.nix
     ./cliamp.nix
     ./voxtype.nix
+    ./grok-bot.nix
+    ./kbptr.nix
   ];
 
   home.stateVersion = "26.05";
