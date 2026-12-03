@@ -32,12 +32,14 @@ let
     '';
   };
 
-  # start Zen unless it already has a window; the windows rule puts it on the overlay
+  # start Zen unless it already has a main window (a Little Zen one doesn't count);
+  # the windows rule puts it on the overlay
   zenLaunch = pkgs.writeShellApplication {
     name = "zen-launch";
     text = ''
       # the query prints nothing (and exits 0) when no window matches
-      [ -n "$(${jay} tree query match-windows -e 'app-id = "zen-beta"')" ] || exec zen-beta
+      [ -n "$(${jay} tree query match-windows -e 'app-id = "zen-beta"
+      not.title-regex = "Little Zen$"')" ] || exec zen-beta
     '';
   };
 
@@ -211,9 +213,15 @@ let
       # other way (fuzzel, a link) it lands on a normal workspace and is moved over.
       # The overlay is shown first, as a hidden one has no output and squashes the
       # window to 8x18. The move waits a main-loop iteration (just-mapped = false):
-      # until then Jay hasn't recorded the 1920x1200 and moves it at half the screen
+      # until then Jay hasn't recorded the 1920x1200 and moves it at half the screen.
+      # Little Zen (links from other apps) stays on the workspace it opened on, next to
+      # the app the link came from: its title already ends in "Little Zen" when it maps
       {
-        match = { app-id = "zen-beta"; just-mapped = false; };
+        match = {
+          app-id = "zen-beta";
+          just-mapped = false;
+          not.title-regex = "Little Zen$";
+        };
         action = [
           { type = "show-overlay"; name = "browser"; }
           { type = "move-to-workspace"; name = "browser"; }

@@ -94,6 +94,8 @@ in
     enable = true;
     # /etc/nixos is owned by lnk0: evaluate as the user, sudo only to activate
     shellAliases.sys-rebuild = "nixos-rebuild switch --flake /etc/nixos#nixos --sudo";
+    # bump every flake input (nixpkgs, home-manager, zen, hunk) in flake.lock, then switch
+    shellAliases.sys-update = "nix flake update --flake /etc/nixos && nixos-rebuild switch --flake /etc/nixos#nixos --sudo";
     shellAliases.sys-edit = "hx /etc/nixos";
     shellAliases.cat = "bat";
     shellAliases.grep = "rg";
