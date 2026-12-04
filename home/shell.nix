@@ -34,7 +34,8 @@ in
 
   programs.fzf = {
     enable = true;
-    defaultOptions = [ "--height 40%" "--layout reverse" "--border" ];
+    # only the 16 ANSI colours, so it follows foot in both modes (theme.nix)
+    defaultOptions = [ "--height 40%" "--layout reverse" "--border" "--color 16" ];
   };
 
   programs.zoxide = {

@@ -1,10 +1,10 @@
-{ config, pkgs, ... }:
+{ config, lib, pkgs, ... }:
 
 let
   # the ONNX build: plain voxtype has Whisper only, and Whisper is too slow on CPU while the
   # 4060 Ti is on nouveau (no CUDA)
   voxtype = pkgs.voxtype-onnx;
-  eg = import ./earl-grey.nix pkgs;
+  palettes = import ./earl-grey.nix pkgs;
 
   # The recording card. The package ships its launcher but not the QML, which stays in the
   # source; Theme.qml hardcodes 12px corners, made square like fuzzel's here
@@ -17,7 +17,7 @@ let
 
   # Helix's earl_grey, dressed like mako: solid popup grey, the split-line border, no glow.
   # The accent carries the mic and waveform, the hues keep their meaning in the meter
-  osdStyle = pkgs.writeTextDir "voxtype-osd.toml" ''
+  osdStyle = mode: eg: pkgs.writeTextDir "voxtype-osd.toml" ''
     name = "earl-grey"
     version = "1"
     description = "Helix's earl_grey palette"
@@ -46,6 +46,13 @@ let
 in
 {
   home.packages = [ voxtype ];
+
+  # the card reads its style once, when it starts, so a switch restarts the daemon
+  # (theme.nix); the model takes ~3 s to load again
+  theme.files."voxtype-osd" = lib.mapAttrs osdStyle palettes;
+  theme.reload = ''
+    systemctl --user try-restart --no-block voxtype.service || true
+  '';
 
   # Parakeet v3 is multilingual (fr/es/en, detected per take) and transcribes 11s of speech
   # in ~0.4s on the 7600X. Its model lives outside the store, fetched once with
@@ -87,7 +94,7 @@ in
     # the nixpkgs build has no gtk4 frontend
     [osd]
     frontend = "quickshell"
-    style = "${osdStyle}"
+    style = "${config.theme.current}/voxtype-osd"
     palette = "package"
   '';
 

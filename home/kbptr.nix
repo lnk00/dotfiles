@@ -1,7 +1,7 @@
-{ lib, pkgs, ... }:
+{ config, lib, pkgs, ... }:
 
 let
-  eg = import ./earl-grey.nix pkgs;
+  palettes = import ./earl-grey.nix pkgs;
   font = "JetBrainsMono Nerd Font Mono";
 
   # `kbptr window` labels the buttons, links and fields OpenCV finds in the focused
@@ -42,11 +42,15 @@ in
 {
   home.packages = [ pkgs.wl-kbptr kbptr ];
 
+  # the current mode's file (theme.nix), read on every launch
+  xdg.configFile."wl-kbptr/config".source =
+    config.lib.file.mkOutOfStoreSymlink "${config.theme.current}/wl-kbptr.ini";
+
   # Helix's earl_grey: labels are hx's jump labels (ui.virtual.jump-label), the part
   # already typed and the bisect marker are the cursor (ui.cursor), boxes are hx's
   # popups (ui.help) edged like a selection (ui.selection); what's ruled out sinks into
   # the background (ui.background)
-  xdg.configFile."wl-kbptr/config".text = lib.generators.toINI { } {
+  theme.files."wl-kbptr.ini" = lib.mapAttrs (mode: eg: pkgs.writeText "wl-kbptr-${mode}.ini" (lib.generators.toINI { } {
     mode_tile = {
       label_color = "${eg.myrtle}ff";
       label_select_color = "${eg.earl}ff";
@@ -75,5 +79,5 @@ in
       odd_area_border_color = "${eg.lacquer}ff";
       history_border_color = "${eg.grey}99";
     };
-  };
+  })) palettes;
 }

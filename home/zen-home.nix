@@ -4,16 +4,19 @@ let
   # served over http rather than packed as an extension: Tridactyl can't run on another extension's pages
   port = 7380;
   url = "http://127.0.0.1:${toString port}/";
-  eg = import ./earl-grey.nix pkgs;
+  palettes = import ./earl-grey.nix pkgs;
+  eg = palettes.dark;
+  light = palettes.light;
 
   # time over date in Helix's earl_grey: its background, the time white like the bar's
-  # clock, the date dimmed like its line numbers
+  # clock, the date dimmed like its line numbers. Light mode (theme.nix) reaches the page
+  # as prefers-color-scheme, through Zen
   site = pkgs.writeTextDir "index.html" ''
     <!doctype html>
     <html lang="en">
     <head>
       <meta charset="utf-8">
-      <meta name="color-scheme" content="dark">
+      <meta name="color-scheme" content="dark light">
       <title>home</title>
       <style>
         html, body { height: 100%; margin: 0; }
@@ -41,6 +44,10 @@ let
           font-size: calc(var(--size) / 5);
           margin-top: -0.25em;
           color: ${eg.grey};
+        }
+        @media (prefers-color-scheme: light) {
+          body { background: ${light.chaotica}; color: ${light.snow}; }
+          #date { color: ${light.grey}; }
         }
       </style>
     </head>

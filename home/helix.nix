@@ -1,12 +1,32 @@
-{ ... }:
+{ config, lib, pkgs, ... }:
 
+let
+  palettes = import ./earl-grey.nix pkgs;
+in
 {
+  # earl_grey_live inherits from whichever theme fits the current mode (theme.nix).
+  # SIGUSR1 makes a running hx reload its config, and the theme with it
+  theme.files."helix.toml" = {
+    dark = pkgs.writeText "helix-dark.toml" ''inherits = "earl_grey"'';
+    light = pkgs.writeText "helix-light.toml" ''inherits = "earl_grey_light"'';
+  };
+  theme.reload = ''
+    pkill -USR1 -x '\.?hx(-wrapped)?' || true
+  '';
+  xdg.configFile."helix/themes/earl_grey_live.toml".source =
+    config.lib.file.mkOutOfStoreSymlink "${config.theme.current}/helix.toml";
+
   programs.helix = {
     enable = true;
     defaultEditor = true;
+    # earl_grey with the light palette (earl-grey.nix): same names on the same jobs
+    themes.earl_grey_light = {
+      inherits = "earl_grey";
+      palette = palettes.light;
+    };
     settings = {
       # foot and Jay take their colours from it (earl-grey.nix)
-      theme = "earl_grey";
+      theme = "earl_grey_live";
       editor = {
         true-color = true;
         color-modes = true;

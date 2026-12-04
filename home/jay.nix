@@ -2,7 +2,7 @@
 
 let
   jay = lib.getExe pkgs.jay;
-  eg = import ./earl-grey.nix pkgs;
+  palettes = import ./earl-grey.nix pkgs;
   coreutils = "${pkgs.coreutils}/bin";
 
   # new foot in the cwd of the focused foot's shell, else $HOME
@@ -146,9 +146,10 @@ let
     (i: lib.nameValuePair "ctrl-alt-F${toString i}" { type = "switch-to-vt"; num = i; })
     (lib.range 1 12));
 
-  # A config file replaces Jay's built-in one entirely, so everything is spelled out
-  settings = {
-    # HM swaps the symlink on every switch
+  # A config file replaces Jay's built-in one entirely, so everything is spelled out.
+  # One per mode; theme.nix links the current one in and Jay reloads it
+  settings = mode: let eg = palettes.${mode}; in {
+    # a mode switch or a rebuild renames a new link over config.toml (theme.nix)
     auto-reload = true;
     repeat-rate = { rate = 75; delay = 200; };
     # focus follows clicks only
@@ -161,9 +162,15 @@ let
     render-device.pci-vendor = 4318; # 0x10de, NVIDIA
 
     # Helix's earl_grey, each colour taken from the Helix element it stands in for.
-    # Screen-shared and attention titles keep Jay's dark red and purple: the palette has
-    # nothing that dark in those hues, and the light title text needs a dark background
-    theme = {
+    # The bar draws every workspace label in focused-title-text-color, so the screen-shared
+    # and attention titles must stay as dark as it is light, and the other way round. In
+    # dark mode they keep Jay's dark red and purple: the palette has nothing that dark in
+    # those hues. In light mode they are blush and myrtle at 20% (10%) over white
+    theme = lib.optionalAttrs (mode == "light") {
+      captured-focused-title-bg-color = "#ead7d9";
+      captured-unfocused-title-bg-color = "#f4ebec";
+      attention-requested-bg-color = "#e2d6de";
+    } // {
       # the desktop, which has no wallpaper (ui.background)
       bg-color = eg.chaotica;
       # the bar is a statusline (ui.statusline)
@@ -273,6 +280,8 @@ let
       logo-g = "toggle-mono";
       logo-y = "focus-left";
       logo-o = "focus-right";
+      # dark / light mode for the whole desktop (theme.nix)
+      logo-shift-t = exec [ "theme" "toggle" ];
       logo-s = exec [ "screenshot" "full" ];
       logo-shift-s = exec [ "screenshot" "region" ];
       logo-space = exec "fuzzel";
@@ -373,7 +382,10 @@ let
   };
 in
 {
-  xdg.configFile."jay/config.toml".source = (pkgs.formats.toml { }).generate "jay-config.toml" settings;
+  # ~/.config/jay/config.toml links to the current one; theme.nix makes the link, as Jay
+  # only notices a new config when the link itself is replaced
+  theme.files."jay.toml" = lib.genAttrs [ "dark" "light" ] (mode:
+    (pkgs.formats.toml { }).generate "jay-${mode}.toml" (settings mode));
 
   # Jay draws no pointer without a cursor theme, and the system ships none; it falls back
   # to ~/.icons/default, which this links to Adwaita
