@@ -1,0 +1,68 @@
+{ pkgs, ... }:
+
+# The suckless desktop: dwm, st, dmenu, slstatus, slock, tabbed and surf on X11,
+# started with startx from tty1 (home/xinit.nix). Every tool builds from its stock
+# config.def.h unless a config.h sits next to this file; each config.h lists its
+# deltas at the top. dmenu, slstatus, slock and tabbed are fully stock
+{
+  nixpkgs.overlays = [
+    (final: prev: {
+      dwm = prev.dwm.override { conf = ./dwm/config.h; };
+
+      # no config.h: the Makefile copies the patched config.def.h, which binds
+      # Shift+PageUp/PageDown and Shift+wheel to the scrollback
+      st = prev.st.override {
+        patches = [
+          ./st/st-scrollback-0.9.2.diff
+          ./st/st-scrollback-mouse-0.9.2.diff
+        ];
+      };
+
+      # nixpkgs' surf takes patches but no config, so config.h is copied in after
+      # them; the Makefile only makes config.h when it's missing
+      surf = (prev.surf.override {
+        patches = [
+          ./surf/surf-searchengines-rebased.diff
+          ./surf/surf-clipboard-20200112-a6a8878.diff
+        ];
+      }).overrideAttrs (old: {
+        postPatch = (old.postPatch or "") + ''
+          cp ${./surf/config.h} config.h
+        '';
+      });
+    })
+  ];
+
+  services.xserver = {
+    enable = true;
+    videoDrivers = [ "modesetting" ];
+    # card1, the AMD iGPU (10:00.0), is the boot VGA device, but the monitor hangs
+    # off the 4060 Ti (01:00.0)
+    deviceSection = ''
+      BusID "PCI:1:0:0"
+    '';
+    # no display manager: getty, then startx (home/xinit.nix)
+    displayManager.startx.enable = true;
+  };
+
+  # the Magic Trackpad scrolls half as fast as libinput's default (15); tapping is
+  # already off by default
+  services.libinput.touchpad.additionalOptions = ''
+    Option "ScrollPixelDistance" "30"
+  '';
+
+  # setuid wrapper; run slock from dmenu
+  programs.slock.enable = true;
+
+  environment.systemPackages = with pkgs; [
+    dwm
+    st
+    dmenu
+    slstatus
+    tabbed
+    surf
+    vis
+    xclip
+  ];
+  environment.variables.EDITOR = "vis";
+}

@@ -4,39 +4,17 @@
   imports = [
     ./shell.nix
     ./git.nix
-    ./jay.nix
-    ./foot.nix
-    ./helix.nix
-    ./zen.nix
-    ./zen-home.nix
-    ./tridactyl.nix
-    ./hunk.nix
+    ./xinit.nix
     ./screenshot.nix
-    ./clipboard.nix
-    ./fuzzel.nix
-    ./mako.nix
-    ./fastfetch.nix
-    ./cliamp.nix
-    ./voxtype.nix
-    ./grok-bot.nix
-    ./kbptr.nix
-    ./theme.nix
   ];
 
   home.stateVersion = "26.05";
 
   home.packages = with pkgs; [
     ripgrep
-    bat
-    lazygit
-    lazydocker
-    lazysql
-    eza
-    bluetui
+    # file manager, from suckless.org/rocks
+    nnn
   ];
-
-  programs.yazi.enable = true;
-  programs.btop.enable = true;
 
   xdg.mimeApps.enable = true;
   xdg.mimeApps.defaultApplications."x-scheme-handler/claude-cli" = "claude-code-url-handler.desktop";

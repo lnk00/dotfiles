@@ -1,31 +1,27 @@
 { pkgs, ... }:
 
 let
-  # copies to the clipboard and keeps a dated png in ~/Pictures/Screenshots
+  # copies to the clipboard and keeps a dated png in ~/Pictures/Screenshots;
+  # dwm runs it on MODKEY+s (full) and MODKEY+Shift+s (region)
   screenshot = pkgs.writeShellApplication {
     name = "screenshot";
-    runtimeInputs = with pkgs; [ grim slurp wl-clipboard coreutils libnotify ];
+    runtimeInputs = with pkgs; [ maim xclip coreutils ];
     text = ''
       dir="$HOME/Pictures/Screenshots"
       mkdir -p "$dir"
       file="$dir/$(date +%Y-%m-%d_%H-%M-%S).png"
 
       case "''${1:-full}" in
-        full) grim "$file" ;;
-        region)
-          # slurp exits non-zero on Esc
-          geom=$(slurp) || exit 0
-          grim -g "$geom" "$file"
-          ;;
+        full) maim "$file" ;;
+        # maim exits non-zero when the selection is cancelled
+        region) maim -s "$file" || exit 0 ;;
         *)
           echo "usage: screenshot [full|region]" >&2
           exit 1
           ;;
       esac
 
-      wl-copy --type image/png < "$file"
-      # the shot itself is the icon, so mako shows a thumbnail
-      notify-send -a screenshot -i "$file" -t 3000 "Screenshot" "Saved and copied"
+      xclip -selection clipboard -t image/png -i "$file"
     '';
   };
 in
