@@ -16,7 +16,7 @@
  *   resizehints = 0 so terminals fill their tile and every gap stays exactly 12px
  * - the bar at the bottom of the screen (topbar = 0)
  * - barborder (dwm-barborder.diff, ours): a borderpx line between the bar and the
- *   windows
+ *   windows; the bar grows by borderpx for it, so its text stays centred
  * - cfacts (dwm-cfacts-rebased.diff): MODKEY+Shift+l / MODKEY+Shift+h make the focused
  *   window taller / shorter within its column, so h/l always resize (MODKEY+h/l the
  *   widths) and j/k always move the focus; MODKEY+Shift+o gives it back its even
