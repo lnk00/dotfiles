@@ -15,6 +15,8 @@
     dbus-update-activation-environment --systemd DISPLAY XAUTHORITY
     # repeat after 200 ms, 75 a second
     xset r rate 200 75
+    # an empty tag is white, like everything else
+    ${pkgs.xsetroot}/bin/xsetroot -solid '#ffffff'
     # dwm's status text
     slstatus &
     # keyboard mouse, stock keynavrc: Ctrl+; starts, h/j/k/l narrow, space clicks
@@ -25,17 +27,4 @@
   '';
 
   home.packages = with pkgs; [ keynav xbanish ];
-
-  # links from other programs (claude-code /login, git hosts) open in a new surf window
-  xdg.desktopEntries.surf = {
-    name = "surf";
-    exec = "surf %u";
-    terminal = false;
-    mimeType = [ "text/html" "x-scheme-handler/http" "x-scheme-handler/https" ];
-  };
-  xdg.mimeApps.defaultApplications = {
-    "text/html" = "surf.desktop";
-    "x-scheme-handler/http" = "surf.desktop";
-    "x-scheme-handler/https" = "surf.desktop";
-  };
 }

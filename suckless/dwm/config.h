@@ -3,6 +3,9 @@
 /* dwm 6.8 config.def.h, with these deltas only:
  * - MODKEY is Super (Mod4Mask), not Alt: Alt+b/d/f/h/l/t are readline's keys in bash
  * - MODKEY+w opens the browser: surf in tabbed
+ * - black on white: bar, borders and dmenu are black text on white, the selected
+ *   tag, title and focused border inverted (the col_* names are stock, their
+ *   values are not)
  * - MODKEY+s / MODKEY+Shift+s take a screenshot of the screen / a region
  *   (screenshot is home/screenshot.nix)
  */
@@ -14,11 +17,11 @@ static const int showbar            = 1;        /* 0 means no bar */
 static const int topbar             = 1;        /* 0 means bottom bar */
 static const char *fonts[]          = { "monospace:size=10" };
 static const char dmenufont[]       = "monospace:size=10";
-static const char col_gray1[]       = "#222222";
-static const char col_gray2[]       = "#444444";
-static const char col_gray3[]       = "#bbbbbb";
-static const char col_gray4[]       = "#eeeeee";
-static const char col_cyan[]        = "#005577";
+static const char col_gray1[]       = "#ffffff";
+static const char col_gray2[]       = "#ffffff";
+static const char col_gray3[]       = "#000000";
+static const char col_gray4[]       = "#ffffff";
+static const char col_cyan[]        = "#000000";
 static const char *colors[][3]      = {
 	/*               fg         bg         border   */
 	[SchemeNorm] = { col_gray3, col_gray1, col_gray2 },

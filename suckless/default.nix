@@ -3,18 +3,24 @@
 # The suckless desktop: dwm, st, dmenu, slstatus, slock, tabbed and surf on X11,
 # started with startx from tty1 (home/xinit.nix). Every tool builds from its stock
 # config.def.h unless a config.h sits next to this file; each config.h lists its
-# deltas at the top. dmenu, slstatus, slock and tabbed are fully stock
+# deltas at the top. Everything is black on white; slstatus is fully stock
 {
   nixpkgs.overlays = [
     (final: prev: {
       dwm = prev.dwm.override { conf = ./dwm/config.h; };
+      dmenu = prev.dmenu.override { conf = ./dmenu/config.h; };
+      tabbed = prev.tabbed.override { customConfig = builtins.readFile ./tabbed/config.h; };
+      slock = prev.slock.override { conf = builtins.readFile ./slock/config.h; };
 
-      # no config.h: the Makefile copies the patched config.def.h, which binds
-      # Shift+PageUp/PageDown and Shift+wheel to the scrollback
+      # scrollback binds Shift+PageUp/PageDown and Shift+wheel; monochrome (ours)
+      # draws every colour as black or white, so programs' own colours can't
+      # break the black on white
       st = prev.st.override {
+        conf = builtins.readFile ./st/config.h;
         patches = [
           ./st/st-scrollback-0.9.2.diff
           ./st/st-scrollback-mouse-0.9.2.diff
+          ./st/st-monochrome.diff
         ];
       };
 

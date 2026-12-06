@@ -5,6 +5,8 @@
     ./shell.nix
     ./git.nix
     ./xinit.nix
+    ./surf.nix
+    ./vis.nix
     ./screenshot.nix
   ];
 

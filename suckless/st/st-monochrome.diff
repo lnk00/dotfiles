@@ -1,0 +1,43 @@
+st monochrome: draw every colour as black or white. Written for this config, not from
+st.suckless.org. Each colour (palette, 256-colour or 24-bit) becomes the default background
+when its luma is at least half and the default foreground otherwise; when text would end
+up the same as its background it takes the other one. Applies after bold/faint and before
+reverse, so selection, reverse video and the cursor show as inverted cells.
+
+--- a/x.c
++++ b/x.c
+@@ -1374,6 +1374,20 @@
+ 	return numspecs;
+ }
+ 
++/*
++ * Monochrome: a colour becomes the default background if it is light (luma at
++ * least half) and the default foreground if it is dark. Meant for a black on
++ * white config.h, where that leaves only black and white.
++ */
++static Color *
++mono(Color *c)
++{
++	unsigned long luma = (299UL * c->color.red + 587UL * c->color.green +
++	                      114UL * c->color.blue) / 1000;
++
++	return luma >= 0x8000 ? &dc.col[defaultbg] : &dc.col[defaultfg];
++}
++
+ void
+ xdrawglyphfontspecs(const XftGlyphFontSpec *specs, Glyph base, int len, int x, int y)
+ {
+@@ -1454,6 +1468,13 @@
+ 		fg = &revfg;
+ 	}
+ 
++	/* only black and white; text that would vanish into its background takes
++	 * the other one, so every colour pair stays readable */
++	fg = mono(fg);
++	bg = mono(bg);
++	if (fg == bg)
++		fg = (bg == &dc.col[defaultbg]) ? &dc.col[defaultfg] : &dc.col[defaultbg];
++
+ 	if (base.mode & ATTR_REVERSE) {
+ 		temp = fg;
+ 		fg = bg;
