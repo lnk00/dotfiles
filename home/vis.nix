@@ -66,6 +66,8 @@ in
   #   suckless/vis/vis-split-below.diff) with the cursor in it; q closes it
   # - fzy-open (ours, vis/fzy-open.lua): Space f or :fzy picks a file under
   #   the working directory with fzy and opens it in the current window
+  # - every window: relative line numbers (the cursor's line shows its own
+  #   number) and no ~ on the lines after the end of the file
   # - in st's scrollback (Alt+Space opens it as a *.scrollback file,
   #   suckless/default.nix) y in visual mode copies to the clipboard, the +
   #   register. Mappings are recursive, so the right side names the yank key
@@ -107,6 +109,8 @@ in
     end)
 
     vis.events.subscribe(vis.events.WIN_OPEN, function(win)
+      vis:command('set relativenumbers on')
+      vis:command('set showeof off')
       if win.file.name and win.file.name:match('%.scrollback$') then
         local yank = '<vis-register>+<vis-operator-yank>'
         win:map(vis.modes.VISUAL, 'y', yank)
