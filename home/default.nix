@@ -6,6 +6,7 @@
     ./git.nix
     ./xinit.nix
     ./firefox.nix
+    ./menus.nix
     ./vis.nix
     ./screenshot.nix
   ];

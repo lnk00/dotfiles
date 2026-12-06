@@ -13,6 +13,7 @@
  *   edge, MODKEY+minus / MODKEY+equal / MODKEY+Shift+equal shrink, grow, zero them;
  *   resizehints = 0 so terminals fill their tile and every gap stays exactly 12px
  * - barborder (dwm-barborder.diff, ours): a borderpx line under the bar
+ * - MODKEY+v picks from the clipboard history (clipmenu, home/menus.nix)
  * - MODKEY+s / MODKEY+Shift+s take a screenshot of the screen / a region
  *   (screenshot is home/screenshot.nix)
  */
@@ -87,6 +88,7 @@ static const char *termcmd[]  = { "st", NULL };
 static const char *webcmd[]   = { "firefox", NULL };
 static const char *shotcmd[]  = { "screenshot", "full", NULL };
 static const char *rshotcmd[] = { "screenshot", "region", NULL };
+static const char *clipcmd[]  = { "clipmenu", "-i", "-l", "15", "-p", "clipboard", NULL };
 
 static const Key keys[] = {
 	/* modifier                     key        function        argument */
@@ -95,6 +97,7 @@ static const Key keys[] = {
 	{ MODKEY|ShiftMask,             XK_w,      spawn,          {.v = webcmd } },
 	{ MODKEY,                       XK_s,      spawn,          {.v = shotcmd } },
 	{ MODKEY|ShiftMask,             XK_s,      spawn,          {.v = rshotcmd } },
+	{ MODKEY,                       XK_v,      spawn,          {.v = clipcmd } },
 	{ MODKEY,                       XK_b,      togglebar,      {0} },
 	{ MODKEY,                       XK_j,      focusstack,     {.i = +1 } },
 	{ MODKEY,                       XK_k,      focusstack,     {.i = -1 } },

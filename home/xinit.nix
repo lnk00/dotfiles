@@ -23,6 +23,9 @@
     keynav &
     # hides the pointer while typing
     xbanish &
+    # clipboard history for clipmenu (Super+v), in $XDG_RUNTIME_DIR: private, and
+    # gone at logout. Copies only, not every mouse selection (PRIMARY)
+    CM_SELECTIONS=clipboard clipmenud &
     exec dwm
   '';
 
