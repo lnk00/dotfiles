@@ -32,8 +32,10 @@
 
       # fuzzy picker for bash's Ctrl+R / h (home/shell.nix) and vis's Space f
       # (home/vis/fzy-open.lua): matches in cyan, the teal accent, not yellow,
-      # which st-monochrome would draw black like the rest
+      # which st-monochrome would draw black like the rest; Tab / Shift+Tab
+      # cycle through the matches as in dmenu (ours)
       fzy = prev.fzy.overrideAttrs (old: {
+        patches = (old.patches or [ ]) ++ [ ./fzy/fzy-tabcycle.diff ];
         postPatch = (old.postPatch or "") + ''
           substituteInPlace src/config.def.h \
             --replace-fail 'TTY_COLOR_HIGHLIGHT TTY_COLOR_YELLOW' 'TTY_COLOR_HIGHLIGHT TTY_COLOR_CYAN'

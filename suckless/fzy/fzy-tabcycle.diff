@@ -1,0 +1,48 @@
+fzy-tabcycle (ours, on fzy 1.1): Tab and Shift+Tab move through the matches, as
+in dmenu here (suckless/dmenu/dmenu-tabcycle.diff), instead of Tab replacing the
+query with the selected match. Tab selects the next match and Shift+Tab (st sends
+ESC [ Z) the previous one; both wrap around, as fzy's Up/Down already do. Ctrl+i
+is Tab, so it moves to the next match too.
+
+--- a/src/tty_interface.c
++++ b/src/tty_interface.c
+@@ -235,15 +235,6 @@
+ 		choices_next(state->choices);
+ }
+ 
+-static void action_autocomplete(tty_interface_t *state) {
+-	update_state(state);
+-	const char *current_selection = choices_get(state->choices, state->choices->selection);
+-	if (current_selection) {
+-		strncpy(state->search, choices_get(state->choices, state->choices->selection), SEARCH_SIZE_MAX);
+-		state->cursor = strlen(state->search);
+-	}
+-}
+-
+ static void action_exit(tty_interface_t *state) {
+ 	clear(state);
+ 	tty_close(state->tty);
+@@ -295,7 +286,8 @@
+ 					   {KEY_CTRL('H'), action_del_char}, /* Backspace (C-H) */
+ 					   {KEY_CTRL('W'), action_del_word}, /* C-W */
+ 					   {KEY_CTRL('U'), action_del_all},  /* C-U */
+-					   {KEY_CTRL('I'), action_autocomplete}, /* TAB (C-I ) */
++					   {KEY_CTRL('I'), action_next},	 /* TAB (C-I ) */
++					   {"\x1b[Z", action_prev},	 /* Shift+TAB */
+ 					   {KEY_CTRL('C'), action_exit},	 /* C-C */
+ 					   {KEY_CTRL('D'), action_exit},	 /* C-D */
+ 					   {KEY_CTRL('G'), action_exit},	 /* C-G */
+--- a/fzy.1
++++ b/fzy.1
+@@ -72,7 +72,10 @@
+ Select the next item
+ .TP
+ Tab
+-Replace the current search string with the selected item
++Select the next item, the first after the last
++.TP
++Shift+Tab
++Select the previous item, the last before the first
+ .TP
+ .BR "Backspace, Ctrl+h"
+ Delete the character before the cursor
