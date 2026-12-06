@@ -2,7 +2,8 @@
 
 /* dwm 6.8 config.def.h, with these deltas only:
  * - MODKEY is Super (Mod4Mask), not Alt: Alt+b/d/f/h/l/t are readline's keys in bash
- * - MODKEY+w opens the browser: surf in tabbed; -f starts a blank surf again when
+ * - MODKEY+Shift+w opens the browser (like MODKEY+Shift+Return, the terminal): surf
+ *   in tabbed; -f starts a blank surf again when
  *   the last tab closes, so the browser stays open (MODKEY+Shift+c closes it)
  * - black on white: bar and dmenu are black text on white, only the selected tag
  *   inverted; every window border is black, so windows stand out from the white
@@ -92,7 +93,7 @@ static const Key keys[] = {
 	/* modifier                     key        function        argument */
 	{ MODKEY,                       XK_p,      spawn,          {.v = dmenucmd } },
 	{ MODKEY|ShiftMask,             XK_Return, spawn,          {.v = termcmd } },
-	{ MODKEY,                       XK_w,      spawn,          {.v = webcmd } },
+	{ MODKEY|ShiftMask,             XK_w,      spawn,          {.v = webcmd } },
 	{ MODKEY,                       XK_s,      spawn,          {.v = shotcmd } },
 	{ MODKEY|ShiftMask,             XK_s,      spawn,          {.v = rshotcmd } },
 	{ MODKEY,                       XK_b,      togglebar,      {0} },
