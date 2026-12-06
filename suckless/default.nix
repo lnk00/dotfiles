@@ -1,9 +1,9 @@
 { pkgs, ... }:
 
-# The suckless desktop: dwm, st, dmenu, slstatus, slock, tabbed and surf on X11,
-# started with startx from tty1 (home/xinit.nix). Every tool builds from its stock
-# config.def.h unless a config.h sits next to this file; each config.h lists its
-# deltas at the top. Everything is black on white; slstatus is fully stock
+# The suckless desktop: dwm, st, dmenu, slstatus and slock on X11, started with
+# startx from tty1 (home/xinit.nix); the browser is Firefox (home/firefox.nix).
+# Every tool builds from its stock config.def.h unless a config.h sits next to
+# this file; each config.h lists its deltas at the top. Everything is black on white; slstatus is fully stock
 {
   nixpkgs.overlays = [
     (final: prev: {
@@ -17,7 +17,6 @@
         ];
       };
       dmenu = prev.dmenu.override { conf = ./dmenu/config.h; };
-      tabbed = prev.tabbed.override { customConfig = builtins.readFile ./tabbed/config.h; };
       slock = prev.slock.override { conf = builtins.readFile ./slock/config.h; };
 
       # scrollback binds Shift+PageUp/PageDown and Shift+wheel; monochrome (ours)
@@ -51,52 +50,6 @@
         '';
       };
 
-      # nixpkgs' surf takes patches but no config, so config.h is copied in after
-      # them; the Makefile only makes config.h when it's missing
-      surf = (prev.surf.override {
-        patches = [
-          ./surf/surf-searchengines-rebased.diff
-          ./surf/surf-clipboard-20200112-a6a8878.diff
-          # ours: runs ~/.surf/keys.js (home/surf.nix) with a channel to surf
-          ./surf/surf-keyscript.diff
-          # ours: security keys through libfido2, for sites like Google
-          ./surf/surf-webauthn.diff
-          # ours: a crash page instead of a crash
-          ./surf/surf-crash.diff
-        ];
-      }).overrideAttrs (old: {
-        buildInputs = old.buildInputs ++ [ final.libfido2 ];
-        # GStreamer's VA-API decoders (gst-plugins-bad) sit on the AMD iGPU and
-        # outrank the software ones, so YouTube's frames came from one GPU while
-        # WebKit draws on the other (the 4060 Ti, through Mesa's zink). Video is
-        # decoded on the CPU instead: libvpx for VP9. libaom's AV1 decoder goes
-        # too, as it's too slow for YouTube and without it WebKit offers no AV1
-        # (YouTube then sends VP9)
-        #
-        # YouTube's CSS filters (its ambient blur) made WebKit's Skia paint them on
-        # the GPU, where Mesa's zink (OpenGL on Vulkan for nouveau) recurses
-        # until the stack runs out (zink_render_attachment_shadow, every crash
-        # dump). Skia paints on the CPU instead; compositing stays on the GPU
-        preFixup = (old.preFixup or "") + ''
-          gappsWrapperArgs+=(--set WEBKIT_SKIA_ENABLE_CPU_RENDERING 1)
-          gappsWrapperArgs+=(--set GST_PLUGIN_FEATURE_RANK ${final.lib.concatStringsSep "," [
-            "vah264dec:NONE" "vah265dec:NONE" "vavp9dec:NONE" "vaav1dec:NONE"
-            "vavp9alphadecodebin:NONE" "vajpegdec:NONE" "av1dec:NONE"
-          ]})
-        '';
-        # webauthn.h: the two WebAuthn scripts as C strings for surf-webauthn.diff
-        postPatch = (old.postPatch or "") + ''
-          cp ${./surf/config.h} config.h
-          {
-            for part in page bridge; do
-              printf 'static const char webauthn%s[] =\n' "$part"
-              sed -e 's/\\/\\\\/g' -e 's/"/\\"/g' -e 's/^/"/' -e 's/$/\\n"/' \
-                ${./surf}/webauthn-$part.js
-              printf ';\n'
-            done
-          } > webauthn.h
-        '';
-      });
     })
   ];
 
@@ -127,8 +80,6 @@
     st-scrollback
     dmenu
     slstatus
-    tabbed
-    surf
     vis
     # vis's filetype plugin runs `file --mime-type` on files it can't place by name;
     # without it the shell's error lands on top of vis's screen

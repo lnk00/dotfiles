@@ -2,9 +2,8 @@
 
 /* dwm 6.8 config.def.h, with these deltas only:
  * - MODKEY is Super (Mod4Mask), not Alt: Alt+b/d/f/h/l/t are readline's keys in bash
- * - MODKEY+Shift+w opens the browser (like MODKEY+Shift+Return, the terminal): surf
- *   in tabbed; -f starts a blank surf again when
- *   the last tab closes, so the browser stays open (MODKEY+Shift+c closes it)
+ * - MODKEY+Shift+w opens the browser, Firefox (like MODKEY+Shift+Return, the
+ *   terminal)
  * - black on white: bar and dmenu are black text on white, only the selected tag
  *   inverted; every window border is black, so windows stand out from the white
  *   gaps (the col_* names are stock, their values are not)
@@ -85,7 +84,7 @@ static const Layout layouts[] = {
 static char dmenumon[2] = "0"; /* component of dmenucmd, manipulated in spawn() */
 static const char *dmenucmd[] = { "dmenu_run", "-m", dmenumon, "-fn", dmenufont, "-nb", col_gray1, "-nf", col_gray3, "-sb", col_cyan, "-sf", col_gray4, NULL };
 static const char *termcmd[]  = { "st", NULL };
-static const char *webcmd[]   = { "tabbed", "-f", "surf", "-e", NULL };
+static const char *webcmd[]   = { "firefox", NULL };
 static const char *shotcmd[]  = { "screenshot", "full", NULL };
 static const char *rshotcmd[] = { "screenshot", "region", NULL };
 
