@@ -6,13 +6,16 @@
 //   H L  r R x                   back, forward, reload, hard reload, stop
 //   o O t T s S                  open (O, T: from this URL), search; in a new tab
 //   yy p P                       copy URL, open the clipboard (P: in a new tab)
-//   d  J K gT gt                 close tab, previous / next tab
+//   d u  J K gT gt               close tab, reopen it, previous / next tab
 //   / n N                        find, next, previous
 //   gi gu gU ]] [[               first input, up, root, next / previous page
 //   Escape                       leave a text field, cancel; Shift+Escape: ignore mode
 (() => {
   'use strict';
-  if (window.top !== window) return;
+  // surf also runs this by hand on about:blank, where WebKit injects no user script;
+  // once per page either way (window is this script world's own)
+  if (window.top !== window || window.surfKeys) return;
+  window.surfKeys = true;
 
   const post = (msg) => window.webkit.messageHandlers.surf.postMessage(msg);
   const HINTCHARS = 'hjklasdfgyuiopqwertnmzxcvb';
@@ -245,7 +248,7 @@
     S: () => bar('search (new tab)', '', (v) => post('tabopen:g ' + v.trim())),
     yy: () => post('yank:' + location.href),
     p: () => post('paste'), P: () => post('tabpaste'),
-    d: () => post('close'),
+    d: () => post('close'), u: () => post('undo'),
     J: () => post('tabprev'), K: () => post('tabnext'),
     gT: () => post('tabprev'), gt: () => post('tabnext'),
     '/': () => bar('find', '', (v) => post('find:' + v)),

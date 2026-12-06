@@ -1,13 +1,23 @@
 surf keyscript: run ~/.surf/keys.js as a user script in its own script world ("surf"),
-out of the page's reach, and give only that world a message channel to surf for what a
-page can't do: open a URI in this or a new tab (tabbed), copy to and open from the
-clipboard, close the tab, switch tabbed's tabs, find, hard reload. Written for this
-config, not from surf.suckless.org; made against git 48517e5 with searchengines and
-clipboard-instead-of-primary applied.
+out of the page's reach (and by hand on about:blank, where WebKit injects none), and
+give only that world a message channel to surf for what a page can't do: open a URI in
+this or a new tab (tabbed), copy to and open from the clipboard, close the tab, reopen
+closed tabs (every closing surf adds its URI to $XDG_RUNTIME_DIR/surf-closed), switch
+tabbed's tabs, find, hard reload. Written for this config, not from surf.suckless.org;
+made against git 48517e5 with searchengines and clipboard-instead-of-primary applied.
+Also fixes loaduri() reloading instead of loading surf's about:blank start page.
 
 --- a/surf.c
 +++ b/surf.c
-@@ -30,6 +30,7 @@
+@@ -2,6 +2,7 @@
+  *
+  * To understand surf, start reading main().
+  */
++#include <fcntl.h>
+ #include <sys/file.h>
+ #include <sys/socket.h>
+ #include <sys/types.h>
+@@ -30,6 +31,7 @@
  #include <webkit2/webkit2.h>
  #include <X11/X.h>
  #include <X11/Xatom.h>
@@ -15,7 +25,7 @@ clipboard-instead-of-primary applied.
  #include <glib.h>
  
  #include "arg.h"
-@@ -227,6 +228,10 @@
+@@ -227,6 +229,13 @@
  static void closeview(WebKitWebView *v, Client *c);
  static void destroywin(GtkWidget* w, Client *c);
  static gchar *parseuri(const gchar *uri);
@@ -23,10 +33,21 @@ clipboard-instead-of-primary applied.
 +                       Client *c);
 +static void tabbedkey(KeySym keysym, unsigned int state);
 +static void tabpasteuri(GtkClipboard *clipboard, const char *text, gpointer d);
++static void pushclosed(const char *uri);
++static char *popclosed(void);
++static void keyblank(WebKitWebView *v, WebKitLoadEvent e, Client *c);
  
  /* Hotkeys */
  static void pasteuri(GtkClipboard *clipboard, const char *text, gpointer d);
-@@ -362,6 +367,10 @@
+@@ -259,6 +268,7 @@
+ static int cookiepolicy;
+ static Display *dpy;
+ static Client *clients;
++static gchar *keysrc; /* keyscript's source, read once */
+ static GdkDevice *gdkkb;
+ static char *stylefile;
+ static const char *useragent;
+@@ -362,6 +372,10 @@
  	/* dirs and files */
  	cookiefile = buildfile(cookiefile);
  	scriptfile = buildfile(scriptfile);
@@ -37,24 +58,40 @@ clipboard-instead-of-primary applied.
  	certdir    = buildpath(certdir);
  	if (curconfig[Ephemeral].val.i)
  		cachedir = NULL;
-@@ -1113,6 +1122,9 @@
+@@ -597,7 +611,10 @@
+ 
+ 	setatom(c, AtomUri, url);
+ 
+-	if (strcmp(url, geturi(c)) == 0) {
++	/* geturi() says about:blank for a view that has loaded nothing yet, which
++	 * turned surf's own start page into a reload of nothing: no page, so no
++	 * keyscript either */
++	if (strcmp(url, geturi(c)) == 0 && webkit_web_view_get_uri(c->view)) {
+ 		reload(c, a);
+ 	} else {
+ 		webkit_web_view_load_uri(c->view, url);
+@@ -1113,6 +1130,8 @@
  	WebKitWebContext *context;
  	WebKitCookieManager *cookiemanager;
  	WebKitUserContentManager *contentmanager;
 +	WebKitUserScript *us;
-+	gchar *ks = NULL;
 +	gsize kslen = 0;
  
  	/* Webview */
  	if (rv) {
-@@ -1150,6 +1162,23 @@
+@@ -1150,6 +1169,27 @@
  
  		contentmanager = webkit_user_content_manager_new();
  
 +		/* keyscript runs in its own script world, where the page can't reach
 +		 * it, and only that world gets the "surf" channel to keymessage() */
-+		if (g_file_get_contents(keyscript, &ks, &kslen, NULL) && kslen) {
-+			us = webkit_user_script_new_for_world(ks,
++		if (!keysrc && !(g_file_get_contents(keyscript, &keysrc, &kslen,
++		    NULL) && kslen)) {
++			g_free(keysrc);
++			keysrc = NULL;
++		}
++		if (keysrc) {
++			us = webkit_user_script_new_for_world(keysrc,
 +			    WEBKIT_USER_CONTENT_INJECT_TOP_FRAME,
 +			    WEBKIT_USER_SCRIPT_INJECT_AT_DOCUMENT_END,
 +			    "surf", NULL, NULL);
@@ -66,19 +103,37 @@ clipboard-instead-of-primary applied.
 +			webkit_user_content_manager_register_script_message_handler_in_world(
 +			    contentmanager, "surf", "surf");
 +		}
-+		g_free(ks);
 +
  		if (curconfig[Ephemeral].val.i) {
  			context = webkit_web_context_new_ephemeral();
  		} else {
-@@ -1800,6 +1829,93 @@
+@@ -1227,6 +1267,9 @@
+ 			 G_CALLBACK(viewusrmsgrcv), c);
+ 	g_signal_connect(G_OBJECT(v), "web-process-terminated",
+ 			 G_CALLBACK(webprocessterminated), c);
++	if (keysrc)
++		g_signal_connect(G_OBJECT(v), "load-changed",
++				 G_CALLBACK(keyblank), c);
+ 
+ 	c->context = context;
+ 	c->settings = settings;
+@@ -1781,6 +1824,8 @@
+ void
+ destroywin(GtkWidget* w, Client *c)
+ {
++	/* d, tabbed's Ctrl+q or a closing tabbed: u can bring it back */
++	pushclosed(geturi(c));
+ 	destroyclient(c);
+ 	if (!clients)
+ 		gtk_main_quit();
+@@ -1800,6 +1845,169 @@
  	return g_strdup_printf("https://%s", uri);
  }
  
 +/*
 + * keyscript asks for what a page can't do: "open:<uri>", "tabopen:<uri>",
 + * "yank:<text>", "paste", "tabpaste", "close", "tabnext", "tabprev",
-+ * "find:<text>", "findnext", "findprev", "findclear", "reloadhard"
++ * "find:<text>", "findnext", "findprev", "findclear", "reloadhard", "undo"
 + */
 +void
 +keymessage(WebKitUserContentManager *m, WebKitJavascriptResult *r, Client *c)
@@ -130,6 +185,14 @@ clipboard-instead-of-primary applied.
 +		reload(c, &(Arg){ .i = 1 });
 +	else if (!strcmp(msg, "close"))
 +		closeview(c->view, c);
++	else if (!strcmp(msg, "undo") && (arg = popclosed())) {
++		/* a blank tab (tabbed -f's fresh one) takes it, else a new tab */
++		if (!strcmp(geturi(c), "about:blank"))
++			loaduri(c, &(Arg){ .v = arg });
++		else
++			newwindow(c, &(Arg){ .v = arg }, 0);
++		g_free(arg);
++	}
 +
 +	g_free(msg);
 +}
@@ -153,6 +216,74 @@ clipboard-instead-of-primary applied.
 +	ev.xkey.state = state;
 +	XSendEvent(dpy, embed, False, KeyPressMask, &ev);
 +	XFlush(dpy);
++}
++
++/* WebKit runs no user script in about:blank, the page surf starts on and
++ * tabbed -f comes back to: run keyscript there by hand, in its world */
++void
++keyblank(WebKitWebView *v, WebKitLoadEvent e, Client *c)
++{
++	if (e == WEBKIT_LOAD_FINISHED &&
++	    !g_strcmp0(webkit_web_view_get_uri(v), "about:blank"))
++		webkit_web_view_evaluate_javascript(v, keysrc, -1, "surf", NULL,
++		                                    NULL, NULL, NULL);
++}
++
++/* closed tabs, newest last, in one file for every surf (each tabbed tab is its
++ * own process); the runtime dir is private and empties at logout */
++static char *
++closedpath(void)
++{
++	return g_build_filename(g_get_user_runtime_dir(), "surf-closed", NULL);
++}
++
++void
++pushclosed(const char *uri)
++{
++	char *path;
++	FILE *f;
++
++	if (!uri || !*uri || !strcmp(uri, "about:blank"))
++		return;
++	path = closedpath();
++	if ((f = fopen(path, "a"))) {
++		flock(fileno(f), LOCK_EX);
++		fprintf(f, "%s\n", uri);
++		fclose(f);
++	}
++	g_free(path);
++}
++
++/* takes the newest closed URI off the file; NULL when there is none */
++char *
++popclosed(void)
++{
++	char *path, *data = NULL, *uri = NULL, *nl;
++	gsize len = 0;
++	int fd;
++
++	path = closedpath();
++	if ((fd = open(path, O_RDWR)) < 0) {
++		g_free(path);
++		return NULL;
++	}
++	flock(fd, LOCK_EX);
++	if (g_file_get_contents(path, &data, &len, NULL)) {
++		while (len && data[len - 1] == '\n')
++			data[--len] = '\0';
++		if (len) {
++			nl = strrchr(data, '\n');
++			uri = g_strdup(nl ? nl + 1 : data);
++			len = nl ? (gsize)(nl - data) + 1 : 0;
++			if (ftruncate(fd, len) < 0)
++				len = 0;
++		}
++	}
++	flock(fd, LOCK_UN);
++	close(fd);
++	g_free(data);
++	g_free(path);
++	return uri;
 +}
 +
 +void
