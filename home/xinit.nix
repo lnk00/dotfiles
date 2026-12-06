@@ -15,6 +15,9 @@
     dbus-update-activation-environment --systemd DISPLAY XAUTHORITY
     # repeat after 200 ms, 75 a second
     xset r rate 200 75
+    # the screen stays on: X blanks it after 10 idle minutes (screen saver) and
+    # then powers the monitor off (DPMS) unless told not to. slock (dmenu) locks
+    xset s off -dpms
     # the teal accent (st's cyan) behind the windows (the gaps, an empty tag), so
     # the white windows and the bar stand out from it
     ${pkgs.xsetroot}/bin/xsetroot -solid '#008080'
