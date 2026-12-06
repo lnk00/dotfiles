@@ -1,8 +1,15 @@
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 
 # Firefox in place of surf, which couldn't do Meet without a self-built WebKit.
 # Stripped down to the page like surf (userChrome.css), black and white like the
 # rest of the desktop, and driven by Tridactyl (on suckless.org/rocks)
+let
+  blankPort = 7380;
+  blankUrl = "http://127.0.0.1:${toString blankPort}/";
+  blankPage = pkgs.writeTextDir "index.html" ''
+    <!doctype html><meta charset="utf-8"><title>blank</title><body style="background: #fff"></body>
+  '';
+in
 {
   programs.firefox = {
     enable = true;
@@ -58,9 +65,9 @@
       settings = {
         # read userChrome.css and userContent.css below
         "toolkit.legacyUserProfileCustomizations.stylesheets" = true;
-        # a blank page to start, for new tabs, and when the last tab closes
-        "browser.startup.homepage" = "about:blank";
-        "browser.newtabpage.enabled" = false;
+        # the blank page below to start; new tabs (and the one that takes the
+        # last tab's place) get it through Tridactyl's newtab
+        "browser.startup.homepage" = blankUrl;
         "browser.tabs.closeWindowWithLastTab" = false;
         "browser.toolbars.bookmarks.visibility" = "never";
         "browser.aboutConfig.showWarning" = false;
@@ -89,21 +96,31 @@
           display: none !important;
         }
       '';
-
-      # pages in grayscale, as surf showed them; on the root element the filter
-      # leaves position: fixed alone
-      userContent = ''
-        html {
-          filter: grayscale(100%) !important;
-        }
-      '';
     };
   };
 
+  # Firefox keeps extensions off about:blank and its own pages, so a blank page
+  # there would have no Tridactyl. This one is served on localhost, where it
+  # runs (darkhttpd, from suckless.org/rocks)
+  systemd.user.services.blank-page = {
+    Unit.Description = "Blank page for Firefox's start and new tabs";
+    Service.ExecStart = lib.escapeShellArgs [
+      (lib.getExe pkgs.darkhttpd)
+      blankPage
+      "--addr" "127.0.0.1"
+      "--port" (toString blankPort)
+      "--no-listing"
+      "--no-server-id"
+    ];
+    Install.WantedBy = [ "default.target" ];
+  };
+
   xdg.configFile."tridactyl/tridactylrc".text = ''
+    " this file is the whole truth: Tridactyl keeps settings in its own storage,
+    " so back to the defaults first
+    sanitise tridactyllocal tridactylsync
     set allowautofocus false
-    " a blank new tab, not Tridactyl's own page
-    set newtab about:blank
+    set newtab ${blankUrl}
     " the mode shows only in ignore mode (Shift+Escape), as with surf
     set modeindicatormodes.normal false
     set modeindicatormodes.insert false
@@ -114,6 +131,16 @@
     " lowercase hint letters, as with surf
     set hintuppercase false
     colourscheme mono
+    " pages in grayscale, as with surf; Ctrl+Shift+m switches the page to colour
+    " and back (and so no longer opens Firefox's responsive design mode)
+    command monoon js (() => { if (document.getElementById("tridactyl-mono")) return; const s = document.createElement("style"); s.id = "tridactyl-mono"; s.textContent = "html { filter: grayscale(100%) !important; }"; (document.head || document.documentElement).appendChild(s); })()
+    command monotoggle js (() => { const s = document.getElementById("tridactyl-mono"); if (s) s.disabled = !s.disabled; })()
+    autocmd DocStart .* monoon
+    bind <C-M> monotoggle
+    " d on the last tab: a blank tab first, then the close, so the window stays.
+    " Firefox's own replacement tab would put the keys in the address bar, out of
+    " Tridactyl's reach; u still reopens what was closed
+    bind d jsb (async () => { const tabs = await browser.tabs.query({ currentWindow: true }); const [cur] = tabs.filter(t => t.active); if (tabs.length === 1) await browser.tabs.create({ url: "${blankUrl}" }); await browser.tabs.remove(cur.id); })()
   '';
 
   # the command line and hints of surf's keys.js: black on white, monospace,
@@ -163,6 +190,10 @@
     }
     #command-line-holder {
       border-top: 1px solid #000000;
+    }
+    /* Tridactyl's own new tab page, on screen until it moves on to the blank page */
+    #trinewtab {
+      display: none !important;
     }
   '';
 
