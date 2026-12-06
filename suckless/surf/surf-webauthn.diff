@@ -1,0 +1,488 @@
+surf webauthn: sign in with a security key (YubiKey and other FIDO2/U2F keys).
+WebKitGTK has no WebAuthn. This runs webauthn-page.js (the page's API) and
+webauthn-bridge.js (a relay in its own script world that adds the real origin), and
+answers the relay through libfido2: the origin must be secure, the rp ID and any U2F
+app ID must belong to it, surf builds the client data itself, and the first key found
+signs after a touch. Only signing in (navigator.credentials.get); no PIN prompt yet.
+Written for this config, not from surf.suckless.org; made on top of surf-keyscript.diff.
+Needs webauthn.h, the two scripts as C strings, made at build time.
+
+--- a/surf.c
++++ b/surf.c
+@@ -29,6 +29,8 @@
+ #include <gcr/gcr.h>
+ #include <JavaScriptCore/JavaScript.h>
+ #include <webkit2/webkit2.h>
++#include <libsoup/soup.h>
++#include <fido.h>
+ #include <X11/X.h>
+ #include <X11/Xatom.h>
+ #include <X11/keysym.h>
+@@ -236,6 +238,8 @@
+ static void pushclosed(const char *uri);
+ static char *popclosed(void);
+ static void keyblank(WebKitWebView *v, WebKitLoadEvent e, Client *c);
++static gboolean webauthnmessage(WebKitUserContentManager *m, JSCValue *v,
++                                WebKitScriptMessageReply *reply, Client *c);
+ 
+ /* Hotkeys */
+ static void pasteuri(GtkClipboard *clipboard, const char *text, gpointer d);
+@@ -322,6 +326,9 @@
+ 
+ /* configuration, allows nested code to access above variables */
+ #include "config.h"
++/* webauthnpage and webauthnbridge: webauthn-page.js and webauthn-bridge.js as C
++ * strings, made at build time (suckless/default.nix) */
++#include "webauthn.h"
+ 
+ void
+ die(const char *errstr, ...)
+@@ -1190,6 +1197,25 @@
+ 			    contentmanager, "surf", "surf");
+ 		}
+ 
++		/* WebAuthn: the page's API, its relay in its own world, and the
++		 * relay's channel to webauthnmessage() */
++		us = webkit_user_script_new(webauthnpage,
++		    WEBKIT_USER_CONTENT_INJECT_TOP_FRAME,
++		    WEBKIT_USER_SCRIPT_INJECT_AT_DOCUMENT_START, NULL, NULL);
++		webkit_user_content_manager_add_script(contentmanager, us);
++		webkit_user_script_unref(us);
++		us = webkit_user_script_new_for_world(webauthnbridge,
++		    WEBKIT_USER_CONTENT_INJECT_TOP_FRAME,
++		    WEBKIT_USER_SCRIPT_INJECT_AT_DOCUMENT_START, "webauthn",
++		    NULL, NULL);
++		webkit_user_content_manager_add_script(contentmanager, us);
++		webkit_user_script_unref(us);
++		g_signal_connect(G_OBJECT(contentmanager),
++		    "script-message-with-reply-received::webauthn",
++		    G_CALLBACK(webauthnmessage), c);
++		webkit_user_content_manager_register_script_message_handler_with_reply(
++		    contentmanager, "webauthn", "webauthn");
++
+ 		if (curconfig[Ephemeral].val.i) {
+ 			context = webkit_web_context_new_ephemeral();
+ 		} else {
+@@ -2008,6 +2034,409 @@
+ 		newwindow((Client *)d, &(Arg){ .v = text }, 0);
+ }
+ 
++/*
++ * WebAuthn: WebKitGTK has none, so webauthn-page.js gives pages the API and
++ * webauthn-bridge.js, in its own script world, passes requests here with the
++ * page's real origin. surf checks them like a browser would, builds the client
++ * data itself and asks the first security key through libfido2, in a thread.
++ * Only signing in (navigator.credentials.get); one request at a time.
++ */
++typedef struct {
++	WebKitScriptMessageReply *reply;
++	JSCContext *ctx;
++	char *origin, *rpid, *appid, *challenge, *uv, *result;
++	GPtrArray *allow; /* GBytes */
++	int timeout, cancelled;
++	fido_dev_t *dev;
++} Webauthn;
++
++static Webauthn *webauthn; /* the request in flight */
++G_LOCK_DEFINE_STATIC(webauthndev);
++
++static char *
++b64url(const guchar *d, gsize n)
++{
++	char *s = g_base64_encode(d, n), *p;
++
++	for (p = s; *p; p++) {
++		if (*p == '+')
++			*p = '-';
++		else if (*p == '/')
++			*p = '_';
++		else if (*p == '=')
++			*p = '\0';
++	}
++	return s;
++}
++
++static GBytes *
++unb64url(const char *s)
++{
++	GString *g = g_string_new(s);
++	guchar *d;
++	gsize i, n;
++
++	for (i = 0; i < g->len; i++) {
++		if (g->str[i] == '-')
++			g->str[i] = '+';
++		else if (g->str[i] == '_')
++			g->str[i] = '/';
++	}
++	while (g->len % 4)
++		g_string_append_c(g, '=');
++	d = g_base64_decode(g->str, &n);
++	g_string_free(g, TRUE);
++	return g_bytes_new_take(d, n);
++}
++
++static gboolean
++b64urlchars(const char *s)
++{
++	return *s && strspn(s, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
++	                       "0123456789-_") == strlen(s);
++}
++
++static char *
++jsstring(JSCValue *o, const char *name)
++{
++	JSCValue *v = jsc_value_object_get_property(o, name);
++	char *s = v && jsc_value_is_string(v) ? jsc_value_to_string(v) : g_strdup("");
++
++	g_clear_object(&v);
++	return s;
++}
++
++static char *
++webauthnerror(const char *name, const char *message)
++{
++	return g_strdup_printf("{\"ok\":false,\"name\":\"%s\",\"message\":\"%s\"}",
++	                       name, message);
++}
++
++/* the rp ID must be the origin's host or a parent domain of it, and not a
++ * public suffix like "com" */
++static gboolean
++rpidok(const char *host, const char *rpid)
++{
++	size_t hl = strlen(host), rl = strlen(rpid);
++
++	if (!rl || soup_tld_domain_is_public_suffix(rpid))
++		return FALSE;
++	if (!g_ascii_strcasecmp(host, rpid))
++		return TRUE;
++	return hl > rl && host[hl - rl - 1] == '.' &&
++	       !g_ascii_strcasecmp(host + hl - rl, rpid);
++}
++
++/* FIDO U2F app IDs (old keys): same site as the page; Google's sign-in uses a
++ * gstatic one, which Chromium and Firefox allow for google.com too */
++static gboolean
++appidok(const char *host, const char *appid)
++{
++	GUri *u = g_uri_parse(appid, G_URI_FLAGS_NONE, NULL);
++	const char *base = soup_tld_get_base_domain(host, NULL), *abase;
++	gboolean ok = FALSE;
++
++	if (!u)
++		return FALSE;
++	if (!g_strcmp0(g_uri_get_scheme(u), "https") && g_uri_get_host(u)) {
++		abase = soup_tld_get_base_domain(g_uri_get_host(u), NULL);
++		ok = base && abase && !g_ascii_strcasecmp(base, abase);
++		if (!ok && base && !g_ascii_strcasecmp(base, "google.com"))
++			ok = !strcmp(appid, "https://www.gstatic.com/securitykey/origins.json") ||
++			     !strcmp(appid, "https://www.gstatic.com/securitykey/a/google.com/origins.json");
++	}
++	g_uri_unref(u);
++	return ok;
++}
++
++static int
++webauthnassert(Webauthn *w, fido_dev_t *dev, const char *rp,
++               const guchar *hash, int up, fido_assert_t **out)
++{
++	fido_assert_t *a = fido_assert_new();
++	guint i;
++	int r;
++
++	fido_assert_set_clientdata_hash(a, hash, 32);
++	fido_assert_set_rp(a, rp);
++	for (i = 0; i < w->allow->len; i++) {
++		gsize n;
++		const guchar *id = g_bytes_get_data(g_ptr_array_index(w->allow, i), &n);
++		fido_assert_allow_cred(a, id, n);
++	}
++	fido_assert_set_up(a, up ? FIDO_OPT_TRUE : FIDO_OPT_FALSE);
++	if (up && !strcmp(w->uv, "required"))
++		fido_assert_set_uv(a, FIDO_OPT_TRUE);
++	r = fido_dev_get_assert(dev, a, NULL);
++	if (r == FIDO_OK && fido_assert_count(a) > 0)
++		*out = a;
++	else
++		fido_assert_free(&a);
++	return r;
++}
++
++static void
++webauthnwork(GTask *t, gpointer src, gpointer data, GCancellable *cc)
++{
++	Webauthn *w = data;
++	fido_dev_info_t *list = fido_dev_info_new(8);
++	fido_dev_t *dev = NULL;
++	fido_assert_t *a = NULL;
++	GChecksum *sum;
++	guchar hash[32];
++	gsize hashlen = sizeof(hash), n = 0, idlen;
++	gint64 end = g_get_monotonic_time() + (gint64)w->timeout * 1000;
++	char *clientdata, *id, *cd, *ad, *sig, *uh;
++	const guchar *idp;
++	int r = FIDO_ERR_INTERNAL, viaappid = 0;
++
++	/* the key may go in only when the site asks for it */
++	while (fido_dev_info_manifest(list, 8, &n) == FIDO_OK && !n &&
++	       !g_atomic_int_get(&w->cancelled) && g_get_monotonic_time() < end)
++		g_usleep(250000);
++	if (!n) {
++		w->result = webauthnerror("NotAllowedError", "no security key found");
++		goto out;
++	}
++	dev = fido_dev_new();
++	if (fido_dev_open(dev, fido_dev_info_path(fido_dev_info_ptr(list, 0))) != FIDO_OK) {
++		w->result = webauthnerror("NotAllowedError", "could not open the security key");
++		fido_dev_free(&dev);
++		goto out;
++	}
++	fido_dev_set_timeout(dev, MAX(1000, (int)((end - g_get_monotonic_time()) / 1000)));
++	G_LOCK(webauthndev);
++	w->dev = dev;
++	G_UNLOCK(webauthndev);
++
++	clientdata = g_strdup_printf("{\"type\":\"webauthn.get\",\"challenge\":\"%s\","
++	                             "\"origin\":\"%s\",\"crossOrigin\":false}",
++	                             w->challenge, w->origin);
++	sum = g_checksum_new(G_CHECKSUM_SHA256);
++	g_checksum_update(sum, (guchar *)clientdata, strlen(clientdata));
++	g_checksum_get_digest(sum, hash, &hashlen);
++	g_checksum_free(sum);
++
++	/* ask first without a touch (up=false), as Chromium and Firefox do: a key
++	 * that knows neither ID fails at once, and an old U2F key registered
++	 * under the app ID needs one touch, not one per ID */
++	r = webauthnassert(w, dev, w->rpid, hash, 0, &a);
++	if (r == FIDO_ERR_NO_CREDENTIALS && *w->appid) {
++		r = webauthnassert(w, dev, w->appid, hash, 0, &a);
++		viaappid = r == FIDO_OK;
++	}
++	if (a)
++		fido_assert_free(&a);
++	if (g_atomic_int_get(&w->cancelled)) {
++		r = FIDO_ERR_KEEPALIVE_CANCEL;
++	} else if (r == FIDO_OK) {
++		/* now with the touch */
++		r = webauthnassert(w, dev, viaappid ? w->appid : w->rpid, hash, 1, &a);
++	} else if (r != FIDO_ERR_NO_CREDENTIALS) {
++		/* a key that can't answer without a touch: one per ID */
++		r = webauthnassert(w, dev, w->rpid, hash, 1, &a);
++		if (r == FIDO_ERR_NO_CREDENTIALS && *w->appid &&
++		    !g_atomic_int_get(&w->cancelled)) {
++			viaappid = 1;
++			r = webauthnassert(w, dev, w->appid, hash, 1, &a);
++		}
++	}
++
++	G_LOCK(webauthndev);
++	w->dev = NULL;
++	G_UNLOCK(webauthndev);
++	fido_dev_close(dev);
++	fido_dev_free(&dev);
++
++	if (r != FIDO_OK || !a) {
++		w->result = webauthnerror("NotAllowedError",
++		    r == FIDO_ERR_NO_CREDENTIALS ? "this security key isn't registered for this site" :
++		    r == FIDO_ERR_PIN_REQUIRED || r == FIDO_ERR_UNSUPPORTED_OPTION ?
++		        "this site wants the key's PIN, which surf can't ask for yet" :
++		    g_atomic_int_get(&w->cancelled) ? "cancelled" :
++		    r == FIDO_ERR_RX || r == FIDO_ERR_ACTION_TIMEOUT ? "timed out waiting for a touch" :
++		    r == FIDO_ERR_OPERATION_DENIED ? "refused by the key" : "the key returned an error");
++		g_free(clientdata);
++		goto out;
++	}
++
++	/* a CTAP1 key or a single allowed credential may leave the ID out */
++	idp = fido_assert_id_ptr(a, 0);
++	idlen = fido_assert_id_len(a, 0);
++	if (!idlen && w->allow->len == 1)
++		idp = g_bytes_get_data(g_ptr_array_index(w->allow, 0), &idlen);
++	id = b64url(idp, idlen);
++	cd = b64url((guchar *)clientdata, strlen(clientdata));
++	ad = b64url(fido_assert_authdata_raw_ptr(a, 0), fido_assert_authdata_raw_len(a, 0));
++	sig = b64url(fido_assert_sig_ptr(a, 0), fido_assert_sig_len(a, 0));
++	uh = fido_assert_user_id_len(a, 0) ?
++	     b64url(fido_assert_user_id_ptr(a, 0), fido_assert_user_id_len(a, 0)) : NULL;
++	w->result = g_strdup_printf("{\"ok\":true,\"id\":\"%s\",\"clientData\":\"%s\","
++	                            "\"authData\":\"%s\",\"sig\":\"%s\",\"userHandle\":%s%s%s,"
++	                            "\"appid\":%s}", id, cd, ad, sig, uh ? "\"" : "",
++	                            uh ? uh : "null", uh ? "\"" : "",
++	                            viaappid ? "true" : "false");
++	g_free(id);
++	g_free(cd);
++	g_free(ad);
++	g_free(sig);
++	g_free(uh);
++	g_free(clientdata);
++	fido_assert_free(&a);
++out:
++	fido_dev_info_free(&list, 8);
++}
++
++static void
++webauthnfree(Webauthn *w)
++{
++	if (w->reply)
++		webkit_script_message_reply_unref(w->reply);
++	if (w->ctx)
++		g_object_unref(w->ctx);
++	g_ptr_array_unref(w->allow);
++	g_free(w->origin);
++	g_free(w->rpid);
++	g_free(w->appid);
++	g_free(w->challenge);
++	g_free(w->uv);
++	g_free(w->result);
++	g_free(w);
++}
++
++static void
++webauthndone(GObject *src, GAsyncResult *res, gpointer data)
++{
++	Webauthn *w = data;
++	JSCValue *v = jsc_value_new_string(w->ctx, w->result ? w->result :
++	    "{\"ok\":false,\"name\":\"NotAllowedError\",\"message\":\"failed\"}");
++
++	webkit_script_message_reply_return_value(w->reply, v);
++	g_object_unref(v);
++	if (webauthn == w)
++		webauthn = NULL;
++	webauthnfree(w);
++}
++
++static void
++webauthnanswer(JSCValue *v, WebKitScriptMessageReply *reply, const char *json)
++{
++	JSCValue *s = jsc_value_new_string(jsc_value_get_context(v), json);
++
++	webkit_script_message_reply_return_value(reply, s);
++	g_object_unref(s);
++}
++
++gboolean
++webauthnmessage(WebKitUserContentManager *m, JSCValue *v,
++                WebKitScriptMessageReply *reply, Client *c)
++{
++	static gsize init;
++	Webauthn *w;
++	GUri *origin;
++	JSCValue *allow, *item, *len, *to;
++	char *op = jsstring(v, "op"), *err = NULL;
++	const char *host, *scheme;
++	int i, n;
++
++	if (!strcmp(op, "cancel")) {
++		if (webauthn) {
++			g_atomic_int_set(&webauthn->cancelled, 1);
++			G_LOCK(webauthndev);
++			if (webauthn->dev)
++				fido_dev_cancel(webauthn->dev);
++			G_UNLOCK(webauthndev);
++		}
++		webauthnanswer(v, reply, "{\"ok\":true}");
++		g_free(op);
++		return TRUE;
++	}
++	if (strcmp(op, "get")) {
++		webauthnanswer(v, reply, "{\"ok\":false,\"name\":\"NotSupportedError\","
++		               "\"message\":\"not supported\"}");
++		g_free(op);
++		return TRUE;
++	}
++	g_free(op);
++
++	if (g_once_init_enter(&init)) {
++		fido_init(0);
++		g_once_init_leave(&init, 1);
++	}
++
++	w = g_new0(Webauthn, 1);
++	w->origin = jsstring(v, "origin");
++	w->rpid = jsstring(v, "rpId");
++	w->appid = jsstring(v, "appid");
++	w->challenge = jsstring(v, "challenge");
++	w->uv = jsstring(v, "uv");
++	w->allow = g_ptr_array_new_with_free_func((GDestroyNotify)g_bytes_unref);
++	to = jsc_value_object_get_property(v, "timeout");
++	w->timeout = CLAMP(to && jsc_value_is_number(to) ? jsc_value_to_int32(to) : 60000,
++	                   1000, 300000);
++	g_clear_object(&to);
++	allow = jsc_value_object_get_property(v, "allow");
++	if (allow && jsc_value_is_array(allow)) {
++		len = jsc_value_object_get_property(allow, "length");
++		n = MIN(jsc_value_to_int32(len), 64);
++		g_object_unref(len);
++		for (i = 0; i < n; i++) {
++			item = jsc_value_object_get_property_at_index(allow, i);
++			if (jsc_value_is_string(item)) {
++				char *s = jsc_value_to_string(item);
++				if (b64urlchars(s))
++					g_ptr_array_add(w->allow, unb64url(s));
++				g_free(s);
++			}
++			g_object_unref(item);
++		}
++	}
++	g_clear_object(&allow);
++
++	/* the checks a browser makes before it talks to the key */
++	origin = g_uri_parse(w->origin, G_URI_FLAGS_NONE, NULL);
++	host = origin ? g_uri_get_host(origin) : NULL;
++	scheme = origin ? g_uri_get_scheme(origin) : NULL;
++	if (!host || !scheme || strpbrk(w->origin, "\"\\") ||
++	    !(!strcmp(scheme, "https") || (!strcmp(scheme, "http") &&
++	      (!strcmp(host, "localhost") || !strcmp(host, "127.0.0.1")))))
++		err = webauthnerror("SecurityError", "not a secure origin");
++	else if (webauthn)
++		err = webauthnerror("NotAllowedError", "another request is waiting for the key");
++	else if (!b64urlchars(w->challenge))
++		err = webauthnerror("TypeError", "bad challenge");
++	else {
++		if (!*w->rpid) {
++			g_free(w->rpid);
++			w->rpid = g_strdup(host);
++		}
++		if (!rpidok(host, w->rpid))
++			err = webauthnerror("SecurityError", "the rp ID doesn't belong to this site");
++		else if (*w->appid && !appidok(host, w->appid))
++			err = webauthnerror("SecurityError", "the app ID doesn't belong to this site");
++	}
++	if (origin)
++		g_uri_unref(origin);
++	if (err) {
++		webauthnanswer(v, reply, err);
++		g_free(err);
++		webauthnfree(w);
++		return TRUE;
++	}
++
++	w->reply = webkit_script_message_reply_ref(reply);
++	w->ctx = g_object_ref(jsc_value_get_context(v));
++	webauthn = w;
++	{
++		GTask *t = g_task_new(NULL, NULL, webauthndone, w);
++		g_task_set_task_data(t, w, NULL);
++		g_task_run_in_thread(t, webauthnwork);
++		g_object_unref(t);
++	}
++	return TRUE;
++}
++
+ void
+ pasteuri(GtkClipboard *clipboard, const char *text, gpointer d)
+ {
+--- a/config.mk
++++ b/config.mk
+@@ -12,8 +12,8 @@
+ X11INC = `pkg-config --cflags x11`
+ X11LIB = `pkg-config --libs x11`
+ 
+-GTKINC = `pkg-config --cflags gtk+-3.0 gcr-3 webkit2gtk-4.1`
+-GTKLIB = `pkg-config --libs gtk+-3.0 gcr-3 webkit2gtk-4.1`
++GTKINC = `pkg-config --cflags gtk+-3.0 gcr-3 webkit2gtk-4.1 libsoup-3.0 libfido2`
++GTKLIB = `pkg-config --libs gtk+-3.0 gcr-3 webkit2gtk-4.1 libsoup-3.0 libfido2`
+ WEBEXTINC = `pkg-config --cflags webkit2gtk-4.1 webkit2gtk-web-extension-4.1 gio-2.0`
+ WEBEXTLIBS = `pkg-config --libs webkit2gtk-4.1 webkit2gtk-web-extension-4.1 gio-2.0`
+ 

@@ -59,10 +59,22 @@
           ./surf/surf-clipboard-20200112-a6a8878.diff
           # ours: runs ~/.surf/keys.js (home/surf.nix) with a channel to surf
           ./surf/surf-keyscript.diff
+          # ours: security keys through libfido2, for sites like Google
+          ./surf/surf-webauthn.diff
         ];
       }).overrideAttrs (old: {
+        buildInputs = old.buildInputs ++ [ final.libfido2 ];
+        # webauthn.h: the two WebAuthn scripts as C strings for surf-webauthn.diff
         postPatch = (old.postPatch or "") + ''
           cp ${./surf/config.h} config.h
+          {
+            for part in page bridge; do
+              printf 'static const char webauthn%s[] =\n' "$part"
+              sed -e 's/\\/\\\\/g' -e 's/"/\\"/g' -e 's/^/"/' -e 's/$/\\n"/' \
+                ${./surf}/webauthn-$part.js
+              printf ';\n'
+            done
+          } > webauthn.h
         '';
       });
     })
