@@ -50,6 +50,38 @@
         '';
       };
 
+      # st's Alt+u pipes the same text in; this lists its links in dmenu, newest
+      # first and each once, and opens the one picked in Firefox (from PATH:
+      # Home Manager's, with Tridactyl). A quote ends a link; trailing
+      # punctuation is dropped, and closing brackets the link doesn't open
+      st-urls = final.writeShellApplication {
+        name = "st-urls";
+        runtimeInputs = with final; [ coreutils gnugrep gnused gawk dmenu ];
+        text = ''
+          # the backquote and $ in these patterns are meant literally
+          # shellcheck disable=SC2016
+          urls=$(grep -Eo '(https?|ftp)://[^][:space:]<>"`{}|\\^]+|www\.[^][:space:]<>"`{}|\\^]+' \
+            | sed "s/'.*//" \
+            | awk '{
+                u = $0
+                for (;;) {
+                  if (u ~ /[.,;:!?]$/) u = substr(u, 1, length(u) - 1)
+                  else if (u ~ /\)$/ && gsub(/\)/, ")", u) > gsub(/\(/, "(", u)) u = substr(u, 1, length(u) - 1)
+                  else break
+                }
+                print u
+              }' \
+            | tac | awk '!seen[$0]++') || true
+          if [ -z "$urls" ]; then
+            echo 'no links in this terminal' | dmenu -l 1 -p url > /dev/null || true
+            exit 0
+          fi
+          url=$(printf '%s\n' "$urls" | dmenu -i -l 10 -p url) || exit 0
+          [ -n "$url" ] || exit 0
+          exec firefox "$url"
+        '';
+      };
+
     })
   ];
 
@@ -78,6 +110,7 @@
     dwm
     st
     st-scrollback
+    st-urls
     dmenu
     slstatus
     vis

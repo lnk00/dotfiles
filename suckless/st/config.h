@@ -1,7 +1,8 @@
 /* st 0.9.3 config.def.h as patched by scrollback and scrollback-mouse, with these
  * deltas only: black text on white, a black cursor (st-monochrome.diff turns every
  * other colour into one of these two, so the 16-colour palette stays stock), and
- * Alt+Space to read the scrollback in vis (externalpipe + st-externalpipe-history) */
+ * Alt+Space to read the scrollback in vis (externalpipe + st-externalpipe-history), and
+ * Alt+u to open a link from it in Firefox (st-urls) */
 
 /* See LICENSE file for copyright and license details. */
 
@@ -197,6 +198,9 @@ static MouseShortcut mshortcuts[] = {
 /* Alt+Space: the scrollback and the screen in vis, in a new window (st-scrollback,
  * suckless/default.nix) */
 static char *scrollbackcmd[] = { "st-scrollback", NULL };
+/* Alt+u: the links in the scrollback and on the screen, in dmenu, newest first;
+ * the one picked opens in Firefox (st-urls, suckless/default.nix) */
+static char *urlcmd[] = { "st-urls", NULL };
 
 static Shortcut shortcuts[] = {
 	/* mask                 keysym          function        argument */
@@ -213,6 +217,7 @@ static Shortcut shortcuts[] = {
 	{ ShiftMask,            XK_Insert,      selpaste,       {.i =  0} },
 	{ TERMMOD,              XK_Num_Lock,    numlock,        {.i =  0} },
 	{ Mod1Mask,             XK_space,       externalpipe,   {.v = scrollbackcmd } },
+	{ Mod1Mask,             XK_u,           externalpipe,   {.v = urlcmd } },
 	{ ShiftMask,            XK_Page_Up,     kscrollup,      {.i = -1} },
     { ShiftMask,            XK_Page_Down,   kscrolldown,    {.i = -1} },
 };
