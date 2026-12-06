@@ -23,6 +23,9 @@
     return u.buffer;
   };
   const fail = (name, message) => Promise.reject(new DOMException(message, name));
+  // what the page asks for, into surf's log ($XDG_RUNTIME_DIR/surf-webauthn.log)
+  const log = (text) => document.dispatchEvent(new CustomEvent('surf-webauthn-request',
+    { detail: JSON.stringify({ id: 0, op: 'log', text: String(text).slice(0, 300) }) }));
 
   class AuthenticatorResponse {
     constructor() { throw new TypeError('Illegal constructor'); }
@@ -34,9 +37,16 @@
   }
   const extensions = new WeakMap();
   class PublicKeyCredential extends Credential {
-    static isUserVerifyingPlatformAuthenticatorAvailable() { return Promise.resolve(false); }
-    static isConditionalMediationAvailable() { return Promise.resolve(false); }
+    static isUserVerifyingPlatformAuthenticatorAvailable() {
+      log('isUserVerifyingPlatformAuthenticatorAvailable');
+      return Promise.resolve(false);
+    }
+    static isConditionalMediationAvailable() {
+      log('isConditionalMediationAvailable');
+      return Promise.resolve(false);
+    }
     static getClientCapabilities() {
+      log('getClientCapabilities');
       return Promise.resolve({
         conditionalCreate: false, conditionalGet: false, hybridTransport: false,
         passkeyPlatformAuthenticator: false, userVerifyingPlatformAuthenticator: false,
@@ -100,6 +110,12 @@
   const credentials = {
     get(options = {}) {
       const pk = options.publicKey;
+      try {
+        log('get: ' + JSON.stringify({ keys: Object.keys(options), mediation: options.mediation,
+          rpId: pk && pk.rpId, allow: pk && pk.allowCredentials && pk.allowCredentials.length,
+          uv: pk && pk.userVerification, timeout: pk && pk.timeout,
+          extensions: pk && pk.extensions && Object.keys(pk.extensions) }));
+      } catch (_) { /* logging only */ }
       if (!pk) return fail('NotSupportedError', 'surf only supports security keys');
       if (options.mediation === 'conditional')
         return fail('NotSupportedError', 'surf has no passkey autofill');
@@ -128,7 +144,8 @@
         send(req);
       });
     },
-    create() {
+    create(options = {}) {
+      log('create: ' + Object.keys(options).join(','));
       return fail('NotSupportedError', 'surf can sign in with a security key but not register one yet');
     },
     store() { return Promise.resolve(undefined); },
@@ -142,4 +159,5 @@
   Object.defineProperty(Navigator.prototype, 'credentials', {
     get() { return credentials; }, configurable: true, enumerable: true,
   });
+  log('ready on ' + location.href.split('?')[0]);
 })();

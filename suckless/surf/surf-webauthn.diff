@@ -5,7 +5,8 @@ answers the relay through libfido2: the origin must be secure, the rp ID and any
 app ID must belong to it, surf builds the client data itself, and the first key found
 signs after a touch. Only signing in (navigator.credentials.get); no PIN prompt yet.
 Written for this config, not from surf.suckless.org; made on top of surf-keyscript.diff.
-Needs webauthn.h, the two scripts as C strings, made at build time.
+Needs webauthn.h, the two scripts as C strings, made at build time. Logs requests and
+the key's answers (no credentials) to $XDG_RUNTIME_DIR/surf-webauthn.log.
 
 --- a/surf.c
 +++ b/surf.c
@@ -63,7 +64,7 @@ Needs webauthn.h, the two scripts as C strings, made at build time.
  		if (curconfig[Ephemeral].val.i) {
  			context = webkit_web_context_new_ephemeral();
  		} else {
-@@ -2008,6 +2034,409 @@
+@@ -2008,6 +2034,456 @@
  		newwindow((Client *)d, &(Arg){ .v = text }, 0);
  }
  
@@ -85,6 +86,36 @@ Needs webauthn.h, the two scripts as C strings, made at build time.
 +
 +static Webauthn *webauthn; /* the request in flight */
 +G_LOCK_DEFINE_STATIC(webauthndev);
++
++/* what pages ask and keys answer, for finding out why a sign-in fails:
++ * $XDG_RUNTIME_DIR/surf-webauthn.log, private and gone at logout. No
++ * challenges, credentials or signatures */
++static void
++webauthnlog(const char *fmt, ...)
++{
++	char *path, *msg, *ts, *p;
++	GDateTime *now;
++	va_list ap;
++	FILE *f;
++
++	va_start(ap, fmt);
++	msg = g_strdup_vprintf(fmt, ap);
++	va_end(ap);
++	for (p = msg; *p; p++)
++		if ((unsigned char)*p < 0x20)
++			*p = ' ';
++	now = g_date_time_new_now_local();
++	ts = g_date_time_format(now, "%F %T");
++	path = g_build_filename(g_get_user_runtime_dir(), "surf-webauthn.log", NULL);
++	if ((f = fopen(path, "a"))) {
++		fprintf(f, "%s [%d] %s\n", ts, getpid(), msg);
++		fclose(f);
++	}
++	g_free(path);
++	g_free(ts);
++	g_date_time_unref(now);
++	g_free(msg);
++}
 +
 +static char *
 +b64url(const guchar *d, gsize n)
@@ -202,6 +233,7 @@ Needs webauthn.h, the two scripts as C strings, made at build time.
 +	if (up && !strcmp(w->uv, "required"))
 +		fido_assert_set_uv(a, FIDO_OPT_TRUE);
 +	r = fido_dev_get_assert(dev, a, NULL);
++	webauthnlog("%s %s -> %s", up ? "touch" : "probe", rp, fido_strerr(r));
 +	if (r == FIDO_OK && fido_assert_count(a) > 0)
 +		*out = a;
 +	else
@@ -228,6 +260,8 @@ Needs webauthn.h, the two scripts as C strings, made at build time.
 +	while (fido_dev_info_manifest(list, 8, &n) == FIDO_OK && !n &&
 +	       !g_atomic_int_get(&w->cancelled) && g_get_monotonic_time() < end)
 +		g_usleep(250000);
++	webauthnlog("keys found: %zu%s%s", n, n ? ", using " : "",
++	            n ? fido_dev_info_product_string(fido_dev_info_ptr(list, 0)) : "");
 +	if (!n) {
 +		w->result = webauthnerror("NotAllowedError", "no security key found");
 +		goto out;
@@ -319,6 +353,8 @@ Needs webauthn.h, the two scripts as C strings, made at build time.
 +	fido_assert_free(&a);
 +out:
 +	fido_dev_info_free(&list, 8);
++	webauthnlog("answer: %s", !w->result ? "(none)" :
++	            g_str_has_prefix(w->result, "{\"ok\":true") ? "signed" : w->result);
 +}
 +
 +static void
@@ -373,6 +409,15 @@ Needs webauthn.h, the two scripts as C strings, made at build time.
 +	const char *host, *scheme;
 +	int i, n;
 +
++	if (!strcmp(op, "log")) {
++		char *origin = jsstring(v, "origin"), *text = jsstring(v, "text");
++		webauthnlog("%s page: %.300s", origin, text);
++		g_free(origin);
++		g_free(text);
++		webauthnanswer(v, reply, "{\"ok\":true}");
++		g_free(op);
++		return TRUE;
++	}
 +	if (!strcmp(op, "cancel")) {
 +		if (webauthn) {
 +			g_atomic_int_set(&webauthn->cancelled, 1);
@@ -449,6 +494,9 @@ Needs webauthn.h, the two scripts as C strings, made at build time.
 +		else if (*w->appid && !appidok(host, w->appid))
 +			err = webauthnerror("SecurityError", "the app ID doesn't belong to this site");
 +	}
++	webauthnlog("%s get: rpId=%s appid=%s allow=%u uv=%s timeout=%d%s%s", w->origin,
++	            w->rpid, w->appid, w->allow->len, w->uv, w->timeout,
++	            err ? " refused: " : "", err ? err : "");
 +	if (origin)
 +		g_uri_unref(origin);
 +	if (err) {

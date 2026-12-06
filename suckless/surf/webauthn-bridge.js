@@ -22,6 +22,7 @@
       challenge: String(q.challenge || ''), uv: String(q.uv || ''),
       appid: String(q.appid || ''), timeout: Number(q.timeout) || 60000,
       allow: Array.isArray(q.allow) ? q.allow.map(String) : [],
+      text: String(q.text || '').slice(0, 300),
     };
     let r;
     try {
@@ -29,6 +30,6 @@
     } catch (err) {
       r = { ok: false, name: 'NotAllowedError', message: String(err) };
     }
-    if (msg.op !== 'cancel') answer(q.id, r);
+    if (msg.op !== 'cancel' && msg.op !== 'log') answer(q.id, r);
   });
 })();
