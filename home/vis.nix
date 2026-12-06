@@ -14,12 +14,23 @@
     lexers.STYLE_SELECTION = 'reverse'
   '';
 
-  # the stock visrc, plus the theme
+  # the stock visrc, plus the theme, plus: in st's scrollback (Alt+Space opens it as
+  # a *.scrollback file, suckless/default.nix) y in visual mode copies to the
+  # clipboard, the + register. Mappings are recursive, so the right side names the
+  # yank key action rather than y
   xdg.configFile."vis/visrc.lua".text = ''
     require('vis')
 
     vis.events.subscribe(vis.events.INIT, function()
       vis:command('set theme mono')
+    end)
+
+    vis.events.subscribe(vis.events.WIN_OPEN, function(win)
+      if win.file.name and win.file.name:match('%.scrollback$') then
+        local yank = '<vis-register>+<vis-operator-yank>'
+        win:map(vis.modes.VISUAL, 'y', yank)
+        win:map(vis.modes.VISUAL_LINE, 'y', yank)
+      end
     end)
   '';
 }

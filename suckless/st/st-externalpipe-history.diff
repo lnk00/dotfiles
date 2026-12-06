@@ -1,0 +1,79 @@
+st externalpipe history: externalpipe gets the whole scrollback (oldest line first)
+followed by the screen, not just the screen. Written for this config, not from
+st.suckless.org; replaces externalpipe-eternal, which reads the scrollback ring in
+storage order (lines out of order once it wraps) and drops blank and one-character
+lines. Blank lines before the first text and after the last are left out, and
+wide-character padding cells are skipped. Needs scrollback and externalpipe.
+
+--- a/st.c
++++ b/st.c
+@@ -2085,6 +2085,27 @@
+ 	}
+ }
+ 
++/* line k of the history followed by the screen, oldest first: the scrollback
++ * ring keeps its newest line at hist[histi] */
++static Line
++pipeline(int k)
++{
++	return k < HISTSIZE ? term.hist[(term.histi + 1 + k) % HISTSIZE]
++	                    : term.line[k - HISTSIZE];
++}
++
++static int
++pipelinelen(Line l)
++{
++	int i = term.col;
++
++	if (l[i - 1].mode & ATTR_WRAP)
++		return i;
++	while (i > 0 && l[i - 1].u == ' ')
++		--i;
++	return i;
++}
++
+ void
+ externalpipe(const Arg *arg)
+ {
+@@ -2092,7 +2113,7 @@
+ 	char buf[UTF_SIZ];
+ 	void (*oldsigpipe)(int);
+ 	Glyph *bp, *end;
+-	int lastpos, n, newline;
++	int first, last, len, n, newline;
+ 
+ 	if (pipe(to) == -1)
+ 		return;
+@@ -2115,17 +2136,23 @@
+ 	close(to[0]);
+ 	/* ignore sigpipe for now, in case child exists early */
+ 	oldsigpipe = signal(SIGPIPE, SIG_IGN);
+-	newline = 0;
+-	for (n = 0; n < term.row; n++) {
+-		bp = term.line[n];
+-		lastpos = MIN(tlinelen(n) + 1, term.col) - 1;
+-		if (lastpos < 0)
++	/* the whole scrollback, then the screen; the blank lines before the first
++	 * text (history not filled yet) and after the last are left out */
++	for (first = 0; first < HISTSIZE + term.row; first++)
++		if (pipelinelen(pipeline(first)))
+ 			break;
+-		end = &bp[lastpos + 1];
+-		for (; bp < end; ++bp)
+-			if (xwrite(to[1], buf, utf8encode(bp->u, buf)) < 0)
++	for (last = HISTSIZE + term.row - 1; last > first; last--)
++		if (pipelinelen(pipeline(last)))
++			break;
++	newline = 0;
++	for (n = first; n <= last && n < HISTSIZE + term.row; n++) {
++		bp = pipeline(n);
++		len = pipelinelen(bp);
++		for (end = bp + len; bp < end; ++bp)
++			if (!(bp->mode & ATTR_WDUMMY) &&
++			    xwrite(to[1], buf, utf8encode(bp->u, buf)) < 0)
+ 				break;
+-		if ((newline = term.line[n][lastpos].mode & ATTR_WRAP))
++		if ((newline = len > 0 && pipeline(n)[len - 1].mode & ATTR_WRAP))
+ 			continue;
+ 		if (xwrite(to[1], "\n", 1) < 0)
+ 			break;

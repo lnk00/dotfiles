@@ -22,14 +22,33 @@
 
       # scrollback binds Shift+PageUp/PageDown and Shift+wheel; monochrome (ours)
       # draws every colour as black or white, so programs' own colours can't
-      # break the black on white
+      # break the black on white; externalpipe + history (ours) hand the whole
+      # scrollback to st-scrollback on Alt+Space. In this order: each later
+      # patch was made on top of the ones before
       st = prev.st.override {
         conf = builtins.readFile ./st/config.h;
         patches = [
           ./st/st-scrollback-0.9.2.diff
           ./st/st-scrollback-mouse-0.9.2.diff
           ./st/st-monochrome.diff
+          ./st/st-externalpipe-rebased.diff
+          ./st/st-externalpipe-history.diff
         ];
+      };
+
+      # st's Alt+Space pipes the scrollback and the screen in; this opens it in vis,
+      # in a new st window, at the last line. vis keeps only its last +command, so
+      # the .scrollback suffix is what tells home/vis.nix to make y copy to the
+      # clipboard in that window
+      st-scrollback = final.writeShellApplication {
+        name = "st-scrollback";
+        runtimeInputs = [ final.coreutils final.st final.vis ];
+        text = ''
+          f=$(mktemp --suffix=.scrollback)
+          trap 'rm -f "$f"' EXIT
+          cat > "$f"
+          st -e vis '+$' "$f"
+        '';
       };
 
       # nixpkgs' surf takes patches but no config, so config.h is copied in after
@@ -71,11 +90,15 @@
   environment.systemPackages = with pkgs; [
     dwm
     st
+    st-scrollback
     dmenu
     slstatus
     tabbed
     surf
     vis
+    # vis's filetype plugin runs `file --mime-type` on files it can't place by name;
+    # without it the shell's error lands on top of vis's screen
+    file
     xclip
   ];
   environment.variables.EDITOR = "vis";
