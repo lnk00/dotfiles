@@ -9,7 +9,12 @@
     (final: prev: {
       dwm = prev.dwm.override {
         conf = ./dwm/config.h;
-        patches = [ ./dwm/dwm-colorbar-rebased.diff ];
+        # in this order: barborder was made on top of the other two
+        patches = [
+          ./dwm/dwm-colorbar-rebased.diff
+          ./dwm/dwm-fullgaps-6.4.diff
+          ./dwm/dwm-barborder.diff
+        ];
       };
       dmenu = prev.dmenu.override { conf = ./dmenu/config.h; };
       tabbed = prev.tabbed.override { customConfig = builtins.readFile ./tabbed/config.h; };

@@ -3,24 +3,29 @@
 /* dwm 6.8 config.def.h, with these deltas only:
  * - MODKEY is Super (Mod4Mask), not Alt: Alt+b/d/f/h/l/t are readline's keys in bash
  * - MODKEY+w opens the browser: surf in tabbed
- * - black on white: bar, borders and dmenu are black text on white; only the
- *   selected tag and the focused window's border are inverted (the col_* names
- *   are stock, their values are not)
+ * - black on white: bar and dmenu are black text on white, only the selected tag
+ *   inverted; every window border is black, so windows stand out from the white
+ *   gaps (the col_* names are stock, their values are not)
  * - colorbar (dwm-colorbar-rebased.diff) splits the bar's colours, so the window
  *   title stays black on white instead of taking SchemeSel
+ * - fullgaps (dwm-fullgaps-6.4.diff): 12px between windows and around the screen
+ *   edge, MODKEY+minus / MODKEY+equal / MODKEY+Shift+equal shrink, grow, zero them;
+ *   resizehints = 0 so terminals fill their tile and every gap stays exactly 12px
+ * - barborder (dwm-barborder.diff, ours): a borderpx line under the bar
  * - MODKEY+s / MODKEY+Shift+s take a screenshot of the screen / a region
  *   (screenshot is home/screenshot.nix)
  */
 
 /* appearance */
 static const unsigned int borderpx  = 1;        /* border pixel of windows */
+static const unsigned int gappx     = 12;       /* gaps between windows */
 static const unsigned int snap      = 32;       /* snap pixel */
 static const int showbar            = 1;        /* 0 means no bar */
 static const int topbar             = 1;        /* 0 means bottom bar */
 static const char *fonts[]          = { "monospace:size=10" };
 static const char dmenufont[]       = "monospace:size=10";
 static const char col_gray1[]       = "#ffffff";
-static const char col_gray2[]       = "#ffffff";
+static const char col_gray2[]       = "#000000";
 static const char col_gray3[]       = "#000000";
 static const char col_gray4[]       = "#ffffff";
 static const char col_cyan[]        = "#000000";
@@ -52,7 +57,7 @@ static const Rule rules[] = {
 /* layout(s) */
 static const float mfact     = 0.55; /* factor of master area size [0.05..0.95] */
 static const int nmaster     = 1;    /* number of clients in master area */
-static const int resizehints = 1;    /* 1 means respect size hints in tiled resizals */
+static const int resizehints = 0;    /* 1 means respect size hints in tiled resizals */
 static const int lockfullscreen = 1; /* 1 will force focus on the fullscreen window */
 static const int refreshrate = 120;  /* refresh rate (per second) for client move/resize */
 
@@ -110,6 +115,9 @@ static const Key keys[] = {
 	{ MODKEY,                       XK_period, focusmon,       {.i = +1 } },
 	{ MODKEY|ShiftMask,             XK_comma,  tagmon,         {.i = -1 } },
 	{ MODKEY|ShiftMask,             XK_period, tagmon,         {.i = +1 } },
+	{ MODKEY,                       XK_minus,  setgaps,        {.i = -1 } },
+	{ MODKEY,                       XK_equal,  setgaps,        {.i = +1 } },
+	{ MODKEY|ShiftMask,             XK_equal,  setgaps,        {.i = 0  } },
 	TAGKEYS(                        XK_1,                      0)
 	TAGKEYS(                        XK_2,                      1)
 	TAGKEYS(                        XK_3,                      2)

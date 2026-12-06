@@ -1,0 +1,16 @@
+dwm barborder: draw a line along the bottom of the bar, borderpx thick, in
+SchemeNorm's foreground. Written for this config, not from dwm.suckless.org; made
+against dwm 6.8 with colorbar and fullgaps applied.
+
+--- a/dwm.c
++++ b/dwm.c
+@@ -747,6 +747,9 @@
+ 			drw_rect(drw, x, 0, w, bh, 1, 1);
+ 		}
+ 	}
++	/* a line under the bar, as thick as a window border */
++	drw_setscheme(drw, scheme[SchemeNorm]);
++	drw_rect(drw, 0, bh - borderpx, m->ww, borderpx, 1, 0);
+ 	drw_map(drw, m->barwin, 0, 0, m->ww, bh);
+ }
+ 
