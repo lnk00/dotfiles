@@ -9,6 +9,7 @@ Needs webauthn.h, the two scripts as C strings, made at build time. Logs request
 the key's answers (no credentials) to $XDG_RUNTIME_DIR/surf-webauthn.log.
 
 --- a/surf.c
+--- a/surf.c
 +++ b/surf.c
 @@ -29,6 +29,8 @@
  #include <gcr/gcr.h>
@@ -339,7 +340,7 @@ the key's answers (no credentials) to $XDG_RUNTIME_DIR/surf-webauthn.log.
 +	sig = b64url(fido_assert_sig_ptr(a, 0), fido_assert_sig_len(a, 0));
 +	uh = fido_assert_user_id_len(a, 0) ?
 +	     b64url(fido_assert_user_id_ptr(a, 0), fido_assert_user_id_len(a, 0)) : NULL;
-+	w->result = g_strdup_printf("{\"ok\":true,\"id\":\"%s\",\"clientData\":\"%s\","
++	w->result = g_strdup_printf("{\"ok\":true,\"credId\":\"%s\",\"clientData\":\"%s\","
 +	                            "\"authData\":\"%s\",\"sig\":\"%s\",\"userHandle\":%s%s%s,"
 +	                            "\"appid\":%s}", id, cd, ad, sig, uh ? "\"" : "",
 +	                            uh ? uh : "null", uh ? "\"" : "",

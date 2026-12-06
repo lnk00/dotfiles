@@ -97,8 +97,8 @@
       userHandle: { value: r.userHandle ? unb64(r.userHandle) : null, enumerable: true },
     });
     const cred = Object.create(PublicKeyCredential.prototype, {
-      id: { value: r.id, enumerable: true },
-      rawId: { value: unb64(r.id), enumerable: true },
+      id: { value: r.credId, enumerable: true },
+      rawId: { value: unb64(r.credId), enumerable: true },
       type: { value: 'public-key', enumerable: true },
       authenticatorAttachment: { value: 'cross-platform', enumerable: true },
       response: { value: response, enumerable: true },
@@ -132,9 +132,16 @@
         return fail('TypeError', 'bad publicKey options');
       }
       return new Promise((resolve, reject) => {
-        waiting.set(req.id, (r) => r.ok
-          ? resolve(assertion(r, !!req.appid))
-          : reject(new DOMException(r.message, r.name)));
+        waiting.set(req.id, (r) => {
+          if (!r.ok) return reject(new DOMException(r.message, r.name));
+          try {
+            resolve(assertion(r, !!req.appid));
+            log('get: signed, handed to the page');
+          } catch (err) {
+            log('get: bad answer: ' + err);
+            reject(new DOMException('surf could not read the key\'s answer', 'NotAllowedError'));
+          }
+        });
         if (options.signal)
           options.signal.addEventListener('abort', () => {
             if (!waiting.delete(req.id)) return;
@@ -152,6 +159,10 @@
     preventSilentAccess() { return Promise.resolve(undefined); },
   };
 
+  // so Object.prototype.toString says [object PublicKeyCredential], as in other browsers
+  for (const [name, cls] of Object.entries({ Credential, PublicKeyCredential, AuthenticatorResponse,
+    AuthenticatorAssertionResponse, AuthenticatorAttestationResponse }))
+    Object.defineProperty(cls.prototype, Symbol.toStringTag, { value: name, configurable: true });
   Object.assign(window, {
     Credential, PublicKeyCredential, AuthenticatorResponse,
     AuthenticatorAssertionResponse, AuthenticatorAttestationResponse,
