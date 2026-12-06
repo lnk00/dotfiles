@@ -9,11 +9,12 @@
     (final: prev: {
       dwm = prev.dwm.override {
         conf = ./dwm/config.h;
-        # in this order: barborder was made on top of the other two
+        # in this order: each later patch was made on top of the ones before
         patches = [
           ./dwm/dwm-colorbar-rebased.diff
           ./dwm/dwm-fullgaps-6.4.diff
           ./dwm/dwm-barborder.diff
+          ./dwm/dwm-cfacts-rebased.diff
         ];
       };
       dmenu = prev.dmenu.override { conf = ./dmenu/config.h; };
