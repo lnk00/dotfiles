@@ -4,13 +4,13 @@
  * - MODKEY is Super (Mod4Mask), not Alt: Alt+b/d/f/h/l/t are readline's keys in bash
  * - MODKEY+Shift+w opens the browser, Firefox (like MODKEY+Shift+Return, the
  *   terminal)
- * - black and white on grey: the bar is black text on the root window's light grey
- *   (col_gray2, the xsetroot colour in home/xinit.nix), so it blends into the
- *   background, with only the selected tag inverted; dmenu is black on white. Only
- *   the focused window has a black border: the others' is that grey, so it vanishes
- *   into the gaps (the col_* names are stock, their values are not)
+ * - black and white on grey: the bar and dmenu are black text on white, only the
+ *   selected tag inverted. Only the focused window has a black border: the others'
+ *   is the root window's light grey (col_gray2, the xsetroot colour in
+ *   home/xinit.nix), so it vanishes into the gaps (the col_* names are stock, their
+ *   values are not)
  * - colorbar (dwm-colorbar-rebased.diff) splits the bar's colours, so the window
- *   title stays black on grey instead of taking SchemeSel
+ *   title stays black on white instead of taking SchemeSel
  * - fullgaps (dwm-fullgaps-6.4.diff): 12px between windows and around the screen
  *   edge, MODKEY+minus / MODKEY+equal / MODKEY+Shift+equal shrink, grow, zero them;
  *   resizehints = 0 so terminals fill their tile and every gap stays exactly 12px
@@ -44,11 +44,11 @@ static const char *colors[][3]      = {
 	[SchemeNorm] = { col_gray3, col_gray1, col_gray2 },
 	[SchemeSel]  = { col_gray4, col_cyan,  col_cyan  },
 	/* colorbar: fg, bg, and a border that's unused but can't be empty */
-	[SchemeStatus]   = { col_gray3, col_gray2, col_gray2 }, /* status text, right */
+	[SchemeStatus]   = { col_gray3, col_gray1, col_gray2 }, /* status text, right */
 	[SchemeTagsSel]  = { col_gray4, col_cyan,  col_cyan  }, /* selected tag */
-	[SchemeTagsNorm] = { col_gray3, col_gray2, col_gray2 }, /* other tags, layout */
-	[SchemeInfoSel]  = { col_gray3, col_gray2, col_gray2 }, /* focused window title */
-	[SchemeInfoNorm] = { col_gray3, col_gray2, col_gray2 }, /* title, other monitors */
+	[SchemeTagsNorm] = { col_gray3, col_gray1, col_gray2 }, /* other tags, layout */
+	[SchemeInfoSel]  = { col_gray3, col_gray1, col_gray2 }, /* focused window title */
+	[SchemeInfoNorm] = { col_gray3, col_gray1, col_gray2 }, /* title, other monitors */
 };
 
 /* tagging */
