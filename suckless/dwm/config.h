@@ -17,9 +17,10 @@
  * - the bar at the bottom of the screen (topbar = 0)
  * - barborder (dwm-barborder.diff, ours): a borderpx line between the bar and the
  *   windows
- * - cfacts (dwm-cfacts-rebased.diff): MODKEY+Shift+k / MODKEY+Shift+j make the focused
- *   window taller / shorter within its column (as MODKEY+h/l do the widths),
- *   MODKEY+Shift+o gives it back its even share
+ * - cfacts (dwm-cfacts-rebased.diff): MODKEY+Shift+l / MODKEY+Shift+h make the focused
+ *   window taller / shorter within its column, so h/l always resize (MODKEY+h/l the
+ *   widths) and j/k always move the focus; MODKEY+Shift+o gives it back its even
+ *   share
  * - MODKEY+v picks from the clipboard history (clipmenu, home/menus.nix)
  * - MODKEY+Shift+p copies a Bitwarden password or code (home/passwords.nix)
  * - MODKEY+w starts or stops a hands-free voxtype take. MODKEY+r is held to talk:
@@ -121,8 +122,8 @@ static const Key keys[] = {
 	{ MODKEY,                       XK_d,      incnmaster,     {.i = -1 } },
 	{ MODKEY,                       XK_h,      setmfact,       {.f = -0.05} },
 	{ MODKEY,                       XK_l,      setmfact,       {.f = +0.05} },
-	{ MODKEY|ShiftMask,             XK_k,      setcfact,       {.f = +0.25} },
-	{ MODKEY|ShiftMask,             XK_j,      setcfact,       {.f = -0.25} },
+	{ MODKEY|ShiftMask,             XK_l,      setcfact,       {.f = +0.25} },
+	{ MODKEY|ShiftMask,             XK_h,      setcfact,       {.f = -0.25} },
 	{ MODKEY|ShiftMask,             XK_o,      setcfact,       {.f =  0.00} },
 	{ MODKEY,                       XK_Return, zoom,           {0} },
 	{ MODKEY,                       XK_Tab,    view,           {0} },
