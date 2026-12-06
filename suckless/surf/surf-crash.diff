@@ -1,0 +1,108 @@
+surf crash: when a web process dies (Mesa's zink, OpenGL for nouveau, crashed it on
+YouTube), show a "This page crashed, r reloads it" page in its place, on the next main
+loop turn: stock surf destroyed the window inside WebKit's signal, which then crashed
+surf itself. And stop the web extension from crashing on a failed reply (NULL
+message), as it did whenever surf went away first. Written for this config, not from
+surf.suckless.org; made on top of surf-webauthn.diff. Also adds a "reload" keyscript
+message, which on a crash page loads the URI that crashed.
+
+--- a/surf.c
+--- a/surf.c
++++ b/surf.c
+@@ -118,6 +118,7 @@
+ 	int progress, fullscreen, https, insecure, errorpage;
+ 	const char *title, *overtitle, *targeturi;
+ 	const char *needle;
++	char *crashed; /* the URI whose web process died, while its crash page shows */
+ 	struct Client *next;
+ } Client;
+ 
+@@ -1111,6 +1112,7 @@
+ 		p->next = c->next;
+ 	else
+ 		clients = c->next;
++	g_free(c->crashed);
+ 	free(c);
+ }
+ 
+@@ -1832,13 +1834,38 @@
+ 	spawn(c, &a);
+ }
+ 
++/* the page in a client's place after its web process died, on the next
++ * turn of the main loop: WebKit isn't done with the view inside the signal
++ * (stock surf destroyed the window there, and WebKit then crashed surf too).
++ * The page keeps the dead URI; reload() loads that again (a plain reload
++ * would only reload this page) */
++static gboolean
++crashpage(gpointer data)
++{
++	Client *c;
++
++	for (c = clients; c && c != data; c = c->next)
++		;
++	if (c && c->crashed)
++		webkit_web_view_load_alternate_html(c->view,
++		    "<!doctype html><title>crashed</title>"
++		    "<body style=\"font: 16px monospace; margin: 2em\">"
++		    "<p>This page crashed.</p><p>r reloads it.</p>",
++		    c->crashed, NULL);
++	return G_SOURCE_REMOVE;
++}
++
+ void
+ webprocessterminated(WebKitWebView *v, WebKitWebProcessTerminationReason r,
+                      Client *c)
+ {
+ 	fprintf(stderr, "web process terminated: %s\n",
+ 	        r == WEBKIT_WEB_PROCESS_CRASHED ? "crashed" : "no memory");
+-	closeview(v, c);
++	/* WebKit has already forgotten the page's URI here; surf's window still
++	 * has the last one it loaded */
++	g_free(c->crashed);
++	c->crashed = g_strdup(*getatom(c, AtomUri) ? getatom(c, AtomUri) : "about:blank");
++	g_idle_add(crashpage, c);
+ }
+ 
+ void
+@@ -1922,6 +1949,8 @@
+ 		webkit_find_controller_search_previous(c->finder);
+ 	else if (!strcmp(msg, "findclear"))
+ 		webkit_find_controller_search_finish(c->finder);
++	else if (!strcmp(msg, "reload"))
++		reload(c, &(Arg){ .i = 0 });
+ 	else if (!strcmp(msg, "reloadhard"))
+ 		reload(c, &(Arg){ .i = 1 });
+ 	else if (!strcmp(msg, "close"))
+@@ -2495,6 +2524,18 @@
+ void
+ reload(Client *c, const Arg *a)
+ {
++	/* on a crash page, load what crashed; anywhere else forget it */
++	if (c->crashed) {
++		char *uri = c->crashed;
++
++		c->crashed = NULL;
++		if (!strcmp(uri, geturi(c))) {
++			webkit_web_view_load_uri(c->view, uri);
++			g_free(uri);
++			return;
++		}
++		g_free(uri);
++	}
+ 	if (a->i)
+ 		webkit_web_view_reload_bypass_cache(c->view);
+ 	else
+--- a/webext-surf.c
++++ b/webext-surf.c
+@@ -125,7 +125,9 @@
+ 	int nfd;
+ 
+ 	m = webkit_web_page_send_message_to_view_finish(page, r, NULL);
+-	name = webkit_user_message_get_name(m);
++	/* no message when the reply failed, as when surf goes away first */
++	if (!m || !(name = webkit_user_message_get_name(m)))
++		return;
+ 	if (strcmp(name, "surf-pipe") != 0) {
+ 		fprintf(stderr, "webext-surf: Unknown User Reply: %s\n", name);
+ 		return;

@@ -238,7 +238,9 @@
     gg: () => to(null, 0), G: () => to(null, box().scrollHeight),
     '^': () => to(0, null), $: () => to(box().scrollWidth, null),
     H: () => history.back(), L: () => history.forward(),
-    r: () => location.reload(), R: () => post('reloadhard'), x: () => window.stop(),
+    // surf's reload: on its crash page (surf-crash.diff) it loads what crashed
+    r: () => post('reload'),
+    R: () => post('reloadhard'), x: () => window.stop(),
     f: () => hint('open'), F: () => hint('tab'), ';y': () => hint('yank'),
     o: () => bar('open', '', (v) => post('open:' + target(v))),
     O: () => bar('open', location.href, (v) => post('open:' + target(v))),

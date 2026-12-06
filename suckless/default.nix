@@ -61,9 +61,18 @@
           ./surf/surf-keyscript.diff
           # ours: security keys through libfido2, for sites like Google
           ./surf/surf-webauthn.diff
+          # ours: a crash page instead of a crash
+          ./surf/surf-crash.diff
         ];
       }).overrideAttrs (old: {
         buildInputs = old.buildInputs ++ [ final.libfido2 ];
+        # Mesa's zink (OpenGL on Vulkan, nouveau's default on this card) crashes
+        # WebKit's web process on YouTube: surf gets Mesa's CPU renderer (llvmpipe)
+        # instead. Turning WebKit's acceleration off doesn't work: it aborts on
+        # YouTube's view transitions
+        preFixup = (old.preFixup or "") + ''
+          gappsWrapperArgs+=(--set LIBGL_ALWAYS_SOFTWARE 1)
+        '';
         # webauthn.h: the two WebAuthn scripts as C strings for surf-webauthn.diff
         postPatch = (old.postPatch or "") + ''
           cp ${./surf/config.h} config.h
