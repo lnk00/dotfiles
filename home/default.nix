@@ -9,6 +9,7 @@
     ./menus.nix
     ./passwords.nix
     ./vis.nix
+    ./hunk.nix
     ./screenshot.nix
   ];
 
