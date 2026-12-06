@@ -100,10 +100,11 @@ in
 {
   home.packages = [ passwords pkgs.rbw pinentry-dmenu ];
 
-  # the master password prompt, black on white like dmenu (rbw runs it; gpg
+  # the master password prompt, black on white and at the bottom like dmenu (rbw runs it; gpg
   # keeps pinentry-tty)
   home.file.".gnupg/pinentry-dmenu.conf".text = ''
     asterisk = "*";
+    bottom = true;
     font = "monospace:size=10";
     prompt_bg = "#000000";
     prompt_fg = "#ffffff";
