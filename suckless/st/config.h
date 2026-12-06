@@ -1,6 +1,7 @@
 /* st 0.9.3 config.def.h as patched by scrollback and scrollback-mouse, with these
- * deltas only: black text on white, a black cursor (st-monochrome.diff turns every
- * other colour into one of these two, so the 16-colour palette stays stock), and
+ * deltas only: black text on white, a black cursor, cyan and bright cyan set to the
+ * one accent, teal #008080 (st-monochrome.diff turns every other colour into black or
+ * white, so the rest of the 16-colour palette stays stock), and
  * Alt+Space to read the scrollback in vis (externalpipe + st-externalpipe-history), and
  * Alt+u to open a link from it in Firefox (st-urls) */
 
@@ -108,7 +109,7 @@ static const char *colorname[] = {
 	"yellow3",
 	"blue2",
 	"magenta3",
-	"cyan3",
+	"#008080", /* the accent, teal: the one colour st-monochrome lets through */
 	"gray90",
 
 	/* 8 bright colors */
@@ -118,7 +119,7 @@ static const char *colorname[] = {
 	"yellow",
 	"#5c5cff",
 	"magenta",
-	"cyan",
+	"#008080", /* the accent again, for bold cyan */
 	"white",
 
 	[255] = 0,

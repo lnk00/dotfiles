@@ -3,6 +3,8 @@
 let
   black = "#000000";
   white = "#ffffff";
+  # the one colour st lets through (st/config.h, st-monochrome.diff)
+  teal = "#008080";
 in
 {
   imports = [ hunk.homeManagerModules.default ];
@@ -13,11 +15,12 @@ in
       # one column of +/- rows, never side by side
       mode = "unified";
 
-      # black and white, like st: hunk only marks changes with background
-      # colours, which st-monochrome would turn all white (or, with the default
-      # dark theme, all black). So three states from two colours: removed
-      # lines inverted, added lines white, and unchanged lines keep a black
-      # line-number column, which the added lines break
+      # black and white with st's one accent, teal: st-monochrome turns every
+      # other colour black or white (the default dark theme would be all
+      # black). Removed lines inverted; added lines with a teal + and line
+      # numbers, their changed words white on teal; unchanged lines plain.
+      # Keywords and comments teal, as in vis and gitu (the scopes below; an
+      # operator is a keyword.operator, kept black)
       theme = "mono";
       themes.mono = {
         base = "github-light-default";
@@ -32,15 +35,15 @@ in
         muted = black;
         contextBg = white;
         contextContentBg = white;
-        lineNumberBg = black;
-        lineNumberFg = white;
+        lineNumberBg = white;
+        lineNumberFg = black;
         addedBg = white;
-        addedContentBg = black;
+        addedContentBg = teal;
         removedBg = black;
         removedContentBg = white;
         movedAddedBg = white;
         movedRemovedBg = black;
-        addedSignColor = black;
+        addedSignColor = teal;
         removedSignColor = white;
         selectedHunk = black;
         badgeAdded = black;
@@ -55,6 +58,14 @@ in
         noteBackground = white;
         noteTitleBackground = black;
         noteTitleText = white;
+        syntax_scopes = {
+          "comment" = teal;
+          "punctuation.definition.comment" = teal;
+          "keyword" = teal;
+          "storage.type" = teal;
+          "storage.modifier" = teal;
+          "keyword.operator" = black;
+        };
       };
     };
   };

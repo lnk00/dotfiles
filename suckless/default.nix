@@ -22,9 +22,10 @@
       slstatus = prev.slstatus.override { conf = ./slstatus/config.h; };
 
       # scrollback binds Shift+PageUp/PageDown and Shift+wheel; monochrome (ours)
-      # draws every colour as black or white, so programs' own colours can't
-      # break the black on white; externalpipe + history (ours) hand the whole
-      # scrollback to st-scrollback on Alt+Space. In this order: each later
+      # draws every colour as black or white but the teal accent (cyan in
+      # config.h), so programs' own colours can't break the black on white;
+      # externalpipe + history (ours) hand the whole scrollback to
+      # st-scrollback on Alt+Space. In this order: each later
       # patch was made on top of the ones before
       st = prev.st.override {
         conf = builtins.readFile ./st/config.h;
