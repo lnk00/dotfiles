@@ -17,7 +17,11 @@
           ./dwm/dwm-cfacts-rebased.diff
         ];
       };
-      dmenu = prev.dmenu.override { conf = ./dmenu/config.h; };
+      dmenu = prev.dmenu.override {
+        conf = ./dmenu/config.h;
+        # Tab / Shift+Tab cycle through the matches (ours)
+        patches = [ ./dmenu/dmenu-tabcycle.diff ];
+      };
       slock = prev.slock.override { conf = builtins.readFile ./slock/config.h; };
       slstatus = prev.slstatus.override { conf = ./slstatus/config.h; };
 
