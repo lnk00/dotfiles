@@ -1,5 +1,20 @@
-{ ... }:
+{ pkgs, ... }:
 
+let
+  # LSP client for vis; main is the branch for vis 0.9's communicate API.
+  # vis-lspc.diff (ours) fixes diagnostics highlighting with this vis build and
+  # go-to-definition with ols
+  vis-lspc = pkgs.applyPatches {
+    name = "vis-lspc";
+    src = pkgs.fetchFromGitLab {
+      owner = "muhq";
+      repo = "vis-lspc";
+      rev = "9d0f7a0b82b1983b44636259733d6d2c39497315";
+      hash = "sha256-lA9ZzYeq7td5x5mBE8hCc7xzbRNMl8slm0H4o1P9dlc=";
+    };
+    patches = [ ./vis/vis-lspc.diff ];
+  };
+in
 {
   # vis's stock theme, made for black and white with one accent. st draws every
   # colour as black or white except cyan, which is the teal accent
@@ -30,12 +45,50 @@
     lexers.STYLE_SELECTION = 'reverse'
   '';
 
-  # the stock visrc, plus the theme, plus: in st's scrollback (Alt+Space opens it as
-  # a *.scrollback file, suckless/default.nix) y in visual mode copies to the
-  # clipboard, the + register. Mappings are recursive, so the right side names the
-  # yank key action rather than y
+  # vis has no Odin lexer; ~/.config/vis/lexers comes before its own
+  xdg.configFile."vis/lexers/odin.lua".source = ./vis/odin.lua;
+  xdg.configFile."vis/plugins/vis-lspc".source = vis-lspc;
+
+  # the stock visrc, plus the theme, plus:
+  # - .odin files are Odin (the lexer above)
+  # - vis-lspc, with ols for Odin. Language servers come from each project's
+  #   flake (start vis in its `dev` shell), so only the ones on PATH when vis
+  #   starts are kept: vis-lspc warns about a configured server it can't find.
+  #   gd / Ctrl+] definition (Ctrl+t back), gr references, K hover,
+  #   Ctrl+Space completion, <leader>e/n/N diagnostics, :lspc-rename,
+  #   :lspc-format. Errors are inverted, warnings and hints underlined
+  # - in st's scrollback (Alt+Space opens it as a *.scrollback file,
+  #   suckless/default.nix) y in visual mode copies to the clipboard, the +
+  #   register. Mappings are recursive, so the right side names the yank key
+  #   action rather than y
   xdg.configFile."vis/visrc.lua".text = ''
     require('vis')
+
+    vis.ftdetect.extensions.odin = 'odin'
+
+    local lspc = require('plugins/vis-lspc')
+    lspc.ls_map.odin = { name = 'ols', cmd = 'ols', roots = { 'ols.json', '.git' } }
+    local function on_path(exe)
+      for dir in (os.getenv('PATH') or ""):gmatch('[^:]+') do
+        local f = io.open(dir .. '/' .. exe)
+        if f then
+          f:close()
+          return true
+        end
+      end
+      return false
+    end
+    for syntax, ls in pairs(lspc.ls_map) do
+      if not on_path(ls.cmd:match('%S+')) then
+        lspc.ls_map[syntax] = nil
+      end
+    end
+    lspc.diagnostic_styles = {
+      error = 'reverse',
+      warning = 'underlined',
+      information = 'underlined',
+      hint = 'underlined',
+    }
 
     vis.events.subscribe(vis.events.INIT, function()
       vis:command('set theme mono')

@@ -1,0 +1,40 @@
+vis-lspc, two fixes for this vis and ols:
+* pick the style API by what vis offers (vis.ui.style_push / style_define), not by
+  vis.API: nixpkgs' vis 0.9 snapshot reports API 0 but only has the new API, so the
+  diagnostics highlighting called the missing win:style_define and failed
+* a definition answer can be a single Location (the LSP spec allows it, and ols sends
+  one): treat the result as a list only when it is one, instead of dropping it
+
+diff -ru a/init.lua b/init.lua
+--- a/init.lua
++++ b/init.lua
+@@ -594,7 +594,7 @@
+ local function lspc_highlight_server_diagnostics(win, server_diagnostics, style)
+   if not style then
+     if not lspc.diagnostic_style_id then
+-      if vis.API and vis.API > 3215 then
++      if vis.ui.style_push then
+         lspc.diagnostic_style_id = vis.ui:style_push()
+       else
+         lspc.diagnostic_style_id = win.STYLE_LEXER_MAX
+@@ -755,7 +755,7 @@
+ 
+   local location
+   -- result actually a list of results
+-  if type(result) == 'table' then
++  if result[1] then
+     location = lspc_select_location(result)
+     if not location then
+       return
+diff -ru a/util.lua b/util.lua
+--- a/util.lua
++++ b/util.lua
+@@ -413,7 +413,7 @@
+ -- @param id The style id
+ -- @param style The style description
+ function util.style_define(id, style)
+-  if vis.API and vis.API > 3215 then
++  if vis.ui.style_define then
+     return vis.ui:style_define(id, style)
+   else
+     return vis.win:style_define(id, style)
