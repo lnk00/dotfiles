@@ -6,7 +6,7 @@
  *   terminal)
  * - black and white on grey: the bar and dmenu are black text on white, only the
  *   selected tag inverted. Only the focused window has a black border: the others'
- *   is the root window's light grey (col_gray2, the xsetroot colour in
+ *   is the root window's teal (col_gray2, the xsetroot colour in
  *   home/xinit.nix), so it vanishes into the gaps (the col_* names are stock, their
  *   values are not)
  * - colorbar (dwm-colorbar-rebased.diff) splits the bar's colours, so the window
@@ -39,7 +39,7 @@ static const int topbar             = 0;        /* 0 means bottom bar */
 static const char *fonts[]          = { "monospace:size=10" };
 static const char dmenufont[]       = "monospace:size=10";
 static const char col_gray1[]       = "#ffffff";
-static const char col_gray2[]       = "#e0e0e0"; /* the root window's grey (home/xinit.nix) */
+static const char col_gray2[]       = "#008080"; /* the root window's teal (home/xinit.nix) */
 static const char col_gray3[]       = "#000000";
 static const char col_gray4[]       = "#ffffff";
 static const char col_cyan[]        = "#000000";

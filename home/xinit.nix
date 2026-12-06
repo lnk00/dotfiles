@@ -15,9 +15,9 @@
     dbus-update-activation-environment --systemd DISPLAY XAUTHORITY
     # repeat after 200 ms, 75 a second
     xset r rate 200 75
-    # light grey behind the windows (the gaps, an empty tag), so the white
-    # windows and the bar stand out from it
-    ${pkgs.xsetroot}/bin/xsetroot -solid '#e0e0e0'
+    # the teal accent (st's cyan) behind the windows (the gaps, an empty tag), so
+    # the white windows and the bar stand out from it
+    ${pkgs.xsetroot}/bin/xsetroot -solid '#008080'
     # dwm's status text
     slstatus &
     # keyboard mouse, stock keynavrc: Ctrl+; starts, h/j/k/l narrow, space clicks
