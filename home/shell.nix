@@ -95,5 +95,10 @@ in
     # `up` errors unless every non-default flag is repeated
     shellAliases.ts = "sudo tailscale up --operator=lnk0 --accept-routes";
     shellAliases.now = "date '+%A %-d %B %Y, %H:%M'";
+    shellAliases.e = "vis";
+    shellAliases.g = "gitu";
+    # hides the diff command at the prompt (scripts still get it); \diff a b
+    # or `hunk diff --files a b` compare two files
+    shellAliases.diff = "hunk diff";
   };
 }
