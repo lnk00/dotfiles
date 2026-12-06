@@ -12,7 +12,9 @@
  * - fullgaps (dwm-fullgaps-6.4.diff): 12px between windows and around the screen
  *   edge, MODKEY+minus / MODKEY+equal / MODKEY+Shift+equal shrink, grow, zero them;
  *   resizehints = 0 so terminals fill their tile and every gap stays exactly 12px
- * - barborder (dwm-barborder.diff, ours): a borderpx line under the bar
+ * - the bar at the bottom of the screen (topbar = 0)
+ * - barborder (dwm-barborder.diff, ours): a borderpx line between the bar and the
+ *   windows
  * - MODKEY+v picks from the clipboard history (clipmenu, home/menus.nix)
  * - MODKEY+Shift+p copies a Bitwarden password or code (home/passwords.nix)
  * - MODKEY+w starts or stops a hands-free voxtype take. MODKEY+r is held to talk:
@@ -27,7 +29,7 @@ static const unsigned int borderpx  = 1;        /* border pixel of windows */
 static const unsigned int gappx     = 12;       /* gaps between windows */
 static const unsigned int snap      = 32;       /* snap pixel */
 static const int showbar            = 1;        /* 0 means no bar */
-static const int topbar             = 1;        /* 0 means bottom bar */
+static const int topbar             = 0;        /* 0 means bottom bar */
 static const char *fonts[]          = { "monospace:size=10" };
 static const char dmenufont[]       = "monospace:size=10";
 static const char col_gray1[]       = "#ffffff";
