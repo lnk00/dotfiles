@@ -66,12 +66,17 @@
         ];
       }).overrideAttrs (old: {
         buildInputs = old.buildInputs ++ [ final.libfido2 ];
-        # Mesa's zink (OpenGL on Vulkan, nouveau's default on this card) crashes
-        # WebKit's web process on YouTube: surf gets Mesa's CPU renderer (llvmpipe)
-        # instead. Turning WebKit's acceleration off doesn't work: it aborts on
-        # YouTube's view transitions
+        # GStreamer's VA-API decoders (gst-plugins-bad) sit on the AMD iGPU and
+        # outrank the software ones, so YouTube's frames came from one GPU while
+        # WebKit draws on the other (the 4060 Ti, through Mesa's zink). Video is
+        # decoded on the CPU instead: libvpx for VP9. libaom's AV1 decoder goes
+        # too, as it's too slow for YouTube and without it WebKit offers no AV1
+        # (YouTube then sends VP9)
         preFixup = (old.preFixup or "") + ''
-          gappsWrapperArgs+=(--set LIBGL_ALWAYS_SOFTWARE 1)
+          gappsWrapperArgs+=(--set GST_PLUGIN_FEATURE_RANK ${final.lib.concatStringsSep "," [
+            "vah264dec:NONE" "vah265dec:NONE" "vavp9dec:NONE" "vaav1dec:NONE"
+            "vavp9alphadecodebin:NONE" "vajpegdec:NONE" "av1dec:NONE"
+          ]})
         '';
         # webauthn.h: the two WebAuthn scripts as C strings for surf-webauthn.diff
         postPatch = (old.postPatch or "") + ''
