@@ -1,8 +1,8 @@
 /* st 0.9.3 config.def.h as patched by scrollback and scrollback-mouse, with these
  * deltas only: black text on white, a black cursor, cyan and bright cyan set to the
  * one accent, teal #008080 (st-monochrome.diff turns every other colour into black or
- * white, so the rest of the 16-colour palette stays stock), 8px of padding around
- * the text (borderpx), and
+ * white, so the rest of the 16-colour palette stays stock), a 14px font (stock 12),
+ * 8px of padding around the text (borderpx), and
  * Alt+Space to read the scrollback in vis (externalpipe + st-externalpipe-history), and
  * Alt+u to open a link from it in Firefox (st-urls) */
 
@@ -13,7 +13,7 @@
  *
  * font: see http://freedesktop.org/software/fontconfig/fontconfig-user.html
  */
-static char *font = "Liberation Mono:pixelsize=12:antialias=true:autohint=true";
+static char *font = "Liberation Mono:pixelsize=14:antialias=true:autohint=true";
 static int borderpx = 8;
 
 /*
