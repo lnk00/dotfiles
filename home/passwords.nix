@@ -10,10 +10,16 @@
 # The server and the email live in rbw's own config (~/.config/rbw), asked on
 # the first run, so they stay out of git
 let
+  # Ctrl+r in the prompt shows the typed master password, and hides it again
+  # (hidden at first: it could pop up while sharing the screen)
+  pinentry-dmenu = pkgs.pinentry-dmenu.overrideAttrs (old: {
+    patches = (old.patches or [ ]) ++ [ ./pinentry-dmenu-showpin.diff ];
+  });
+
   passwords = pkgs.writeShellApplication {
     name = "passwords";
     runtimeInputs = with pkgs; [
-      coreutils gawk jq dmenu rbw pinentry-dmenu xsel clipmenu
+      coreutils gawk jq dmenu rbw xsel clipmenu pinentry-dmenu
     ];
     text = ''
       # a message, on a line of its own so a long rbw error still fits
@@ -92,7 +98,7 @@ let
   };
 in
 {
-  home.packages = [ passwords pkgs.rbw pkgs.pinentry-dmenu ];
+  home.packages = [ passwords pkgs.rbw pinentry-dmenu ];
 
   # the master password prompt, black on white like dmenu (rbw runs it; gpg
   # keeps pinentry-tty)

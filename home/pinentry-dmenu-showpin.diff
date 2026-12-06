@@ -1,0 +1,69 @@
+pinentry-dmenu: Ctrl+r shows the typed pin instead of asterisks, and
+hides it again; show_pin = true in pinentry-dmenu.conf starts shown.
+
+diff -ru a/config.h b/config.h
+--- a/config.h
++++ b/config.h
+@@ -4,6 +4,7 @@
+ static int bottom = 0;
+ static int embedded = 0;
+ static int minpwlen = 32;
++static int showpin = 0;
+ static int mon = -1;
+ 
+ static const char *asterisk = "*";
+diff -ru a/pinentry-dmenu.1 b/pinentry-dmenu.1
+--- a/pinentry-dmenu.1
++++ b/pinentry-dmenu.1
+@@ -75,6 +75,9 @@
+ .TP
+ .BI "embedded =" " false"
+ Embed into window.
++.TP
++.BI "show_pin =" " false"
++Shows the typed pin instead of asterisks. Ctrl\-r switches between the two.
+ 
+ 
+ .SH USAGE
+diff -ru a/pinentry-dmenu.c b/pinentry-dmenu.c
+--- a/pinentry-dmenu.c
++++ b/pinentry-dmenu.c
+@@ -242,6 +242,18 @@
+ 	drw_setscheme(drw, scheme[SchemeNormal]);
+ 
+ 	if (winmode == WinPin) {
++		if (showpin) {
++			/* the pin itself, Ctrl+r back to the asterisks */
++			leftinput = mw - x - pbw;
++			drw_text(drw, x, 0, leftinput, bh, lrpad / 2, pin, 0);
++			drw_font_getexts(drw->fonts, pin, cursor, &curpos, NULL);
++			if ((curpos += lrpad / 2 - 1) < leftinput) {
++				drw_rect(drw, x + curpos, 2, 2, bh - 4, 1, 0);
++			}
++			drw_map(drw, win, 0, 0, mw, mh);
++			return;
++		}
++
+ 		censort = ecalloc(1, asterlen * pin_len);
+ 
+ 		for (i = 0; i < asterlen * strlen(pin); i += asterlen) {
+@@ -465,6 +477,9 @@
+ 		case XK_u:
+ 			insert(NULL, -cursor);
+ 			break;
++		case XK_r:
++			showpin = !showpin;
++			return 0;
+ 		case XK_v:
+ 			XConvertSelection(dpy, (ev->state & ShiftMask) ? clip : XA_PRIMARY,
+ 			                  utf8, utf8, win, CurrentTime);
+@@ -780,6 +795,9 @@
+ 		if (config_lookup_bool(&cfg, "embedded", &bval)) {
+ 			embedded = bval;
+ 		}
++		if (config_lookup_bool(&cfg, "show_pin", &bval)) {
++			showpin = bval;
++		}
+ 	} else if ((str = config_error_file(&cfg))) {
+ 		fprintf(stderr, "%s:%d: %s\n", config_error_file(&cfg),
+ 		        config_error_line(&cfg), config_error_text(&cfg));
