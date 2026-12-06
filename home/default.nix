@@ -7,6 +7,7 @@
     ./xinit.nix
     ./firefox.nix
     ./menus.nix
+    ./passwords.nix
     ./vis.nix
     ./screenshot.nix
   ];
