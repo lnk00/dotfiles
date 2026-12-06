@@ -72,7 +72,13 @@
         # decoded on the CPU instead: libvpx for VP9. libaom's AV1 decoder goes
         # too, as it's too slow for YouTube and without it WebKit offers no AV1
         # (YouTube then sends VP9)
+        #
+        # YouTube's CSS filters (its ambient blur) made WebKit's Skia paint them on
+        # the GPU, where Mesa's zink (OpenGL on Vulkan for nouveau) recurses
+        # until the stack runs out (zink_render_attachment_shadow, every crash
+        # dump). Skia paints on the CPU instead; compositing stays on the GPU
         preFixup = (old.preFixup or "") + ''
+          gappsWrapperArgs+=(--set WEBKIT_SKIA_ENABLE_CPU_RENDERING 1)
           gappsWrapperArgs+=(--set GST_PLUGIN_FEATURE_RANK ${final.lib.concatStringsSep "," [
             "vah264dec:NONE" "vah265dec:NONE" "vavp9dec:NONE" "vaav1dec:NONE"
             "vavp9alphadecodebin:NONE" "vajpegdec:NONE" "av1dec:NONE"
