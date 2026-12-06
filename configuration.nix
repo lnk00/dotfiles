@@ -41,7 +41,8 @@ in
   users.users.lnk0 = {
     isNormalUser = true;
     uid = 1000;
-    extraGroups = [ "wheel" "networkmanager" "video" "audio" ];
+    # input: voxtype reads Super+R straight from the keyboards (home/voxtype.nix)
+    extraGroups = [ "wheel" "networkmanager" "video" "audio" "input" ];
     hashedPasswordFile = "/var/lib/secrets/lnk0.hash";
   };
 

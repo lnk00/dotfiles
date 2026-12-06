@@ -26,6 +26,9 @@
     # clipboard history for clipmenu (Super+v), in $XDG_RUNTIME_DIR: private, and
     # gone at logout. Copies only, not every mouse selection (PRIMARY)
     CM_SELECTIONS=clipboard clipmenud &
+    # dictation: Super+R held to talk, Super+W hands-free (home/voxtype.nix).
+    # xinit hangs up on this script's process group at logout, which ends it
+    voxtype daemon &
     exec dwm
   '';
 

@@ -15,6 +15,9 @@
  * - barborder (dwm-barborder.diff, ours): a borderpx line under the bar
  * - MODKEY+v picks from the clipboard history (clipmenu, home/menus.nix)
  * - MODKEY+Shift+p copies a Bitwarden password or code (home/passwords.nix)
+ * - MODKEY+w starts or stops a hands-free voxtype take. MODKEY+r is held to talk:
+ *   voxtype reads it from the keyboard itself, and it's grabbed here with no
+ *   action only so the r never reaches the focused window (home/voxtype.nix)
  * - MODKEY+s / MODKEY+Shift+s take a screenshot of the screen / a region
  *   (screenshot is home/screenshot.nix)
  */
@@ -91,6 +94,7 @@ static const char *shotcmd[]  = { "screenshot", "full", NULL };
 static const char *rshotcmd[] = { "screenshot", "region", NULL };
 static const char *clipcmd[]  = { "clipmenu", "-i", "-l", "15", "-p", "clipboard", NULL };
 static const char *passcmd[]  = { "passwords", NULL };
+static const char *voxcmd[]   = { "voxtype", "record", "toggle", NULL };
 
 static const Key keys[] = {
 	/* modifier                     key        function        argument */
@@ -101,6 +105,8 @@ static const Key keys[] = {
 	{ MODKEY|ShiftMask,             XK_s,      spawn,          {.v = rshotcmd } },
 	{ MODKEY,                       XK_v,      spawn,          {.v = clipcmd } },
 	{ MODKEY|ShiftMask,             XK_p,      spawn,          {.v = passcmd } },
+	{ MODKEY,                       XK_w,      spawn,          {.v = voxcmd } },
+	{ MODKEY,                       XK_r,      NULL,           {0} },
 	{ MODKEY,                       XK_b,      togglebar,      {0} },
 	{ MODKEY,                       XK_j,      focusstack,     {.i = +1 } },
 	{ MODKEY,                       XK_k,      focusstack,     {.i = -1 } },

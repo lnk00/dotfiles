@@ -3,7 +3,7 @@
 # The suckless desktop: dwm, st, dmenu, slstatus and slock on X11, started with
 # startx from tty1 (home/xinit.nix); the browser is Firefox (home/firefox.nix).
 # Every tool builds from its stock config.def.h unless a config.h sits next to
-# this file; each config.h lists its deltas at the top. Everything is black on white; slstatus is fully stock
+# this file; each config.h lists its deltas at the top. Everything is black on white
 {
   nixpkgs.overlays = [
     (final: prev: {
@@ -18,6 +18,7 @@
       };
       dmenu = prev.dmenu.override { conf = ./dmenu/config.h; };
       slock = prev.slock.override { conf = builtins.readFile ./slock/config.h; };
+      slstatus = prev.slstatus.override { conf = ./slstatus/config.h; };
 
       # scrollback binds Shift+PageUp/PageDown and Shift+wheel; monochrome (ours)
       # draws every colour as black or white, so programs' own colours can't
