@@ -97,6 +97,7 @@ in
     shellAliases.now = "date '+%A %-d %B %Y, %H:%M'";
     shellAliases.e = "vis";
     shellAliases.g = "gitu";
+    shellAliases.f = "nnn";
     # hides the diff command at the prompt (scripts still get it); \diff a b
     # or `hunk diff --files a b` compare two files
     shellAliases.diff = "hunk diff";
