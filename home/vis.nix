@@ -26,6 +26,8 @@ in
   #   as in hunk, gitu and git diff
   # - the stock cursor and selection are painted "white", which st draws as the
   #   white background, so both would vanish: mono inverts them instead
+  # - embedded code (Markdown code blocks, as in the LSP hover docs) is bold,
+  #   so teal, rather than the stock blue background, an inverted block here
   xdg.configFile."vis/themes/mono.lua".text = ''
     package.loaded['themes/default'] = nil
     require('themes/default')
@@ -43,6 +45,8 @@ in
     lexers.STYLE_CURSOR = 'reverse'
     lexers.STYLE_CURSOR_PRIMARY = 'reverse'
     lexers.STYLE_SELECTION = 'reverse'
+    lexers.STYLE_EMBEDDED = 'bold'
+    lexers.STYLE_CODE = 'bold'
   '';
 
   # vis has no Odin lexer; ~/.config/vis/lexers comes before its own
@@ -55,8 +59,10 @@ in
   #   flake (start vis in its `dev` shell), so only the ones on PATH when vis
   #   starts are kept: vis-lspc warns about a configured server it can't find.
   #   gd / Ctrl+] definition (Ctrl+t back), gr references, K hover,
-  #   Ctrl+Space completion, <leader>e/n/N diagnostics, :lspc-rename,
-  #   :lspc-format. Errors are inverted, warnings and hints underlined
+  #   Ctrl+Space completion, Space e/n/N diagnostics, :lspc-rename,
+  #   :lspc-format. Errors are inverted, warnings and hints underlined. Docs
+  #   (K) open in their own window below the file (show_message 'open' and
+  #   suckless/vis/vis-split-below.diff) with the cursor in it; q closes it
   # - in st's scrollback (Alt+Space opens it as a *.scrollback file,
   #   suckless/default.nix) y in visual mode copies to the clipboard, the +
   #   register. Mappings are recursive, so the right side names the yank key
@@ -89,6 +95,7 @@ in
       information = 'underlined',
       hint = 'underlined',
     }
+    lspc.show_message = 'open'
 
     vis.events.subscribe(vis.events.INIT, function()
       vis:command('set theme mono')

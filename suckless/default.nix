@@ -21,6 +21,11 @@
       slock = prev.slock.override { conf = builtins.readFile ./slock/config.h; };
       slstatus = prev.slstatus.override { conf = ./slstatus/config.h; };
 
+      # vis: new windows (splits, LSP docs) open below the current one
+      vis = prev.vis.overrideAttrs (old: {
+        patches = (old.patches or [ ]) ++ [ ./vis/vis-split-below.diff ];
+      });
+
       # scrollback binds Shift+PageUp/PageDown and Shift+wheel; monochrome (ours)
       # draws every colour as black or white but the teal accent (cyan in
       # config.h), so programs' own colours can't break the black on white;

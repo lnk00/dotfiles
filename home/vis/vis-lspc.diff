@@ -1,14 +1,39 @@
-vis-lspc, two fixes for this vis and ols:
+vis-lspc, fixes for this vis and ols, and hover as a pager:
 * pick the style API by what vis offers (vis.ui.style_push / style_define), not by
   vis.API: nixpkgs' vis 0.9 snapshot reports API 0 but only has the new API, so the
   diagnostics highlighting called the missing win:style_define and failed
 * a definition answer can be a single Location (the LSP spec allows it, and ols sends
   one): treat the result as a list only when it is one, instead of dropping it
+* show_message = 'open' windows close with q, and the hover one keeps the focus
 
 diff -ru a/init.lua b/init.lua
 --- a/init.lua
 +++ b/init.lua
-@@ -594,7 +594,7 @@
+@@ -451,7 +451,7 @@
+ 
+ --- Present a message to the user
+ -- TODO: use a dedicated lspc message window
+-local function lspc_show_message(msg, hdr, syntax)
++local function lspc_show_message(msg, hdr, syntax, focus)
+   local current_win = vis.win
+ 
+   if string.find(string.sub(msg, 2, -2), '\n') then
+@@ -469,6 +469,14 @@
+ 
+       vis.win.file:insert(0, msg)
+       vis.win.selection.pos = 0
++      -- a pager: q closes it
++      vis.win:map(vis.modes.NORMAL, 'q', function()
++        vis:command('q!')
++      end)
++      -- keep the focus on it when asked (hover), so q is at hand
++      if focus then
++        return
++      end
+     else
+       lspc:err('invalid message configuration "' .. lspc.show_message .. '".')
+     end
+@@ -594,7 +602,7 @@
  local function lspc_highlight_server_diagnostics(win, server_diagnostics, style)
    if not style then
      if not lspc.diagnostic_style_id then
@@ -17,7 +42,7 @@ diff -ru a/init.lua b/init.lua
          lspc.diagnostic_style_id = vis.ui:style_push()
        else
          lspc.diagnostic_style_id = win.STYLE_LEXER_MAX
-@@ -755,7 +755,7 @@
+@@ -755,7 +763,7 @@
  
    local location
    -- result actually a list of results
@@ -26,6 +51,15 @@ diff -ru a/init.lua b/init.lua
      location = lspc_select_location(result)
      if not location then
        return
+@@ -913,7 +921,7 @@
+       markup_kind = 'text'
+     end
+   end
+-  lspc_show_message(hover_msg, hover_header, markup_kind)
++  lspc_show_message(hover_msg, hover_header, markup_kind, true)
+ end
+ 
+ local function lspc_handle_signature_help_method_response(win, result, call_pos)
 diff -ru a/util.lua b/util.lua
 --- a/util.lua
 +++ b/util.lua

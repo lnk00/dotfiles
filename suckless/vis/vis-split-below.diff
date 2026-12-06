@@ -1,0 +1,31 @@
+vis split below: a new window (:split, :new, :open, the message window, a plugin's
+window) goes right after the focused one, below it (or to its right in the vertical
+layout), like vim's splitbelow, instead of at the top. Written for this config.
+
+--- a/vis.c
++++ b/vis.c
+@@ -345,10 +345,20 @@
+ 		return NULL;
+ 	}
+ 
+-	if (vis->windows)
+-		vis->windows->prev = win;
+-	win->next = vis->windows;
+-	vis->windows = win;
++	/* below (after) the focused window, like vim's splitbelow; at the top
++	 * only when there is none yet */
++	if (vis->win) {
++		win->prev = vis->win;
++		win->next = vis->win->next;
++		if (vis->win->next)
++			vis->win->next->prev = win;
++		vis->win->next = win;
++	} else {
++		if (vis->windows)
++			vis->windows->prev = win;
++		win->next = vis->windows;
++		vis->windows = win;
++	}
+ 
+ 	if (!ui_window_init(&vis->ui, win, options)) {
+ 		window_free(win);
