@@ -4,8 +4,9 @@
   # vis's stock theme, made for black and white with one accent. st draws every
   # colour as black or white except cyan, which is the teal accent
   # (suckless/st/st-monochrome.diff):
-  # - keywords and comments are teal; constants and operators lose the stock
-  #   cyan, so nothing else is
+  # - keywords and comments are teal; the other token styles are plain, since
+  #   st draws bold black as teal too and the stock theme makes most of them
+  #   bold (constants and operators were also its cyan)
   # - in diffs (git commit -v) added lines are teal and removed ones inverted,
   #   as in hunk, gitu and git diff
   # - the stock cursor and selection are painted "white", which st draws as the
@@ -17,8 +18,11 @@
     local lexers = vis.lexers
     lexers.STYLE_KEYWORD = 'fore:cyan,bold'
     lexers.STYLE_COMMENT = 'fore:cyan'
-    lexers.STYLE_CONSTANT = 'bold'
-    lexers.STYLE_OPERATOR = 'bold'
+    for _, name in ipairs({ 'ATTRIBUTE', 'CLASS', 'CONSTANT', 'DEFINITION',
+        'FUNCTION', 'LABEL', 'NUMBER', 'OPERATOR', 'REGEX', 'STRING',
+        'PREPROCESSOR', 'TAG', 'TYPE', 'VARIABLE' }) do
+      lexers['STYLE_' .. name] = ""
+    end
     lexers.STYLE_ADDITION = 'fore:cyan'
     lexers.STYLE_DELETION = 'reverse'
     lexers.STYLE_CURSOR = 'reverse'
