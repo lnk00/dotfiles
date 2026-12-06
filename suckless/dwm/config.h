@@ -3,9 +3,11 @@
 /* dwm 6.8 config.def.h, with these deltas only:
  * - MODKEY is Super (Mod4Mask), not Alt: Alt+b/d/f/h/l/t are readline's keys in bash
  * - MODKEY+w opens the browser: surf in tabbed
- * - black on white: bar, borders and dmenu are black text on white, the selected
- *   tag, title and focused border inverted (the col_* names are stock, their
- *   values are not)
+ * - black on white: bar, borders and dmenu are black text on white; only the
+ *   selected tag and the focused window's border are inverted (the col_* names
+ *   are stock, their values are not)
+ * - colorbar (dwm-colorbar-rebased.diff) splits the bar's colours, so the window
+ *   title stays black on white instead of taking SchemeSel
  * - MODKEY+s / MODKEY+Shift+s take a screenshot of the screen / a region
  *   (screenshot is home/screenshot.nix)
  */
@@ -26,6 +28,12 @@ static const char *colors[][3]      = {
 	/*               fg         bg         border   */
 	[SchemeNorm] = { col_gray3, col_gray1, col_gray2 },
 	[SchemeSel]  = { col_gray4, col_cyan,  col_cyan  },
+	/* colorbar: fg, bg, and a border that's unused but can't be empty */
+	[SchemeStatus]   = { col_gray3, col_gray1, col_gray2 }, /* status text, right */
+	[SchemeTagsSel]  = { col_gray4, col_cyan,  col_cyan  }, /* selected tag */
+	[SchemeTagsNorm] = { col_gray3, col_gray1, col_gray2 }, /* other tags, layout */
+	[SchemeInfoSel]  = { col_gray3, col_gray1, col_gray2 }, /* focused window title */
+	[SchemeInfoNorm] = { col_gray3, col_gray1, col_gray2 }, /* title, other monitors */
 };
 
 /* tagging */

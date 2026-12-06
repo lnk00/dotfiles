@@ -7,7 +7,10 @@
 {
   nixpkgs.overlays = [
     (final: prev: {
-      dwm = prev.dwm.override { conf = ./dwm/config.h; };
+      dwm = prev.dwm.override {
+        conf = ./dwm/config.h;
+        patches = [ ./dwm/dwm-colorbar-rebased.diff ];
+      };
       dmenu = prev.dmenu.override { conf = ./dmenu/config.h; };
       tabbed = prev.tabbed.override { customConfig = builtins.readFile ./tabbed/config.h; };
       slock = prev.slock.override { conf = builtins.readFile ./slock/config.h; };
