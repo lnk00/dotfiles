@@ -30,6 +30,16 @@
         patches = (old.patches or [ ]) ++ [ ./vis/vis-split-below.diff ];
       });
 
+      # fuzzy picker for bash's Ctrl+R / h (home/shell.nix) and vis's Space f
+      # (home/vis/fzy-open.lua): matches in cyan, the teal accent, not yellow,
+      # which st-monochrome would draw black like the rest
+      fzy = prev.fzy.overrideAttrs (old: {
+        postPatch = (old.postPatch or "") + ''
+          substituteInPlace src/config.def.h \
+            --replace-fail 'TTY_COLOR_HIGHLIGHT TTY_COLOR_YELLOW' 'TTY_COLOR_HIGHLIGHT TTY_COLOR_CYAN'
+        '';
+      });
+
       # scrollback binds Shift+PageUp/PageDown and Shift+wheel; monochrome (ours)
       # draws every colour as black or white but the teal accent (cyan in
       # config.h), so programs' own colours can't break the black on white;
@@ -126,6 +136,7 @@
     dmenu
     slstatus
     vis
+    fzy
     # vis's filetype plugin runs `file --mime-type` on files it can't place by name;
     # without it the shell's error lands on top of vis's screen
     file

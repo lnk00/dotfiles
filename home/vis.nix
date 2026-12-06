@@ -52,6 +52,7 @@ in
   # vis has no Odin lexer; ~/.config/vis/lexers comes before its own
   xdg.configFile."vis/lexers/odin.lua".source = ./vis/odin.lua;
   xdg.configFile."vis/plugins/vis-lspc".source = vis-lspc;
+  xdg.configFile."vis/plugins/fzy-open.lua".source = ./vis/fzy-open.lua;
 
   # the stock visrc, plus the theme, plus:
   # - .odin files are Odin (the lexer above)
@@ -63,6 +64,8 @@ in
   #   :lspc-format. Errors are inverted, warnings and hints underlined. Docs
   #   (K) open in their own window below the file (show_message 'open' and
   #   suckless/vis/vis-split-below.diff) with the cursor in it; q closes it
+  # - fzy-open (ours, vis/fzy-open.lua): Space f or :fzy picks a file under
+  #   the working directory with fzy and opens it in the current window
   # - in st's scrollback (Alt+Space opens it as a *.scrollback file,
   #   suckless/default.nix) y in visual mode copies to the clipboard, the +
   #   register. Mappings are recursive, so the right side names the yank key
@@ -96,6 +99,8 @@ in
       hint = 'underlined',
     }
     lspc.show_message = 'open'
+
+    require('plugins/fzy-open')
 
     vis.events.subscribe(vis.events.INIT, function()
       vis:command('set theme mono')
