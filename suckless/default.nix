@@ -57,6 +57,8 @@
         patches = [
           ./surf/surf-searchengines-rebased.diff
           ./surf/surf-clipboard-20200112-a6a8878.diff
+          # ours: runs ~/.surf/keys.js (home/surf.nix) with a channel to surf
+          ./surf/surf-keyscript.diff
         ];
       }).overrideAttrs (old: {
         postPatch = (old.postPatch or "") + ''

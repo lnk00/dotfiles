@@ -9,6 +9,11 @@
     html { filter: grayscale(100%) !important; }
   '';
 
+  # Tridactyl's keys (f hints, j/k, o/t, yy, d, J/K, ...): surf runs this in its
+  # own script world and lets it ask for tabs, clipboard and find
+  # (suckless/surf/surf-keyscript.diff). Read once when surf starts
+  home.file.".surf/keys.js".source = ./surf-keys.js;
+
   # links from other programs (claude-code /login, git hosts) open in a new surf window
   xdg.desktopEntries.surf = {
     name = "surf";

@@ -1,0 +1,177 @@
+surf keyscript: run ~/.surf/keys.js as a user script in its own script world ("surf"),
+out of the page's reach, and give only that world a message channel to surf for what a
+page can't do: open a URI in this or a new tab (tabbed), copy to and open from the
+clipboard, close the tab, switch tabbed's tabs, find, hard reload. Written for this
+config, not from surf.suckless.org; made against git 48517e5 with searchengines and
+clipboard-instead-of-primary applied.
+
+--- a/surf.c
++++ b/surf.c
+@@ -30,6 +30,7 @@
+ #include <webkit2/webkit2.h>
+ #include <X11/X.h>
+ #include <X11/Xatom.h>
++#include <X11/keysym.h>
+ #include <glib.h>
+ 
+ #include "arg.h"
+@@ -227,6 +228,10 @@
+ static void closeview(WebKitWebView *v, Client *c);
+ static void destroywin(GtkWidget* w, Client *c);
+ static gchar *parseuri(const gchar *uri);
++static void keymessage(WebKitUserContentManager *m, WebKitJavascriptResult *r,
++                       Client *c);
++static void tabbedkey(KeySym keysym, unsigned int state);
++static void tabpasteuri(GtkClipboard *clipboard, const char *text, gpointer d);
+ 
+ /* Hotkeys */
+ static void pasteuri(GtkClipboard *clipboard, const char *text, gpointer d);
+@@ -362,6 +367,10 @@
+ 	/* dirs and files */
+ 	cookiefile = buildfile(cookiefile);
+ 	scriptfile = buildfile(scriptfile);
++	/* only read: buildfile() would create it and chmod it, and dies if it
++	 * can't (a read-only link into the Nix store) */
++	if (keyscript[0] == '~')
++		keyscript = untildepath(keyscript);
+ 	certdir    = buildpath(certdir);
+ 	if (curconfig[Ephemeral].val.i)
+ 		cachedir = NULL;
+@@ -1113,6 +1122,9 @@
+ 	WebKitWebContext *context;
+ 	WebKitCookieManager *cookiemanager;
+ 	WebKitUserContentManager *contentmanager;
++	WebKitUserScript *us;
++	gchar *ks = NULL;
++	gsize kslen = 0;
+ 
+ 	/* Webview */
+ 	if (rv) {
+@@ -1150,6 +1162,23 @@
+ 
+ 		contentmanager = webkit_user_content_manager_new();
+ 
++		/* keyscript runs in its own script world, where the page can't reach
++		 * it, and only that world gets the "surf" channel to keymessage() */
++		if (g_file_get_contents(keyscript, &ks, &kslen, NULL) && kslen) {
++			us = webkit_user_script_new_for_world(ks,
++			    WEBKIT_USER_CONTENT_INJECT_TOP_FRAME,
++			    WEBKIT_USER_SCRIPT_INJECT_AT_DOCUMENT_END,
++			    "surf", NULL, NULL);
++			webkit_user_content_manager_add_script(contentmanager, us);
++			webkit_user_script_unref(us);
++			g_signal_connect(G_OBJECT(contentmanager),
++			    "script-message-received::surf",
++			    G_CALLBACK(keymessage), c);
++			webkit_user_content_manager_register_script_message_handler_in_world(
++			    contentmanager, "surf", "surf");
++		}
++		g_free(ks);
++
+ 		if (curconfig[Ephemeral].val.i) {
+ 			context = webkit_web_context_new_ephemeral();
+ 		} else {
+@@ -1800,6 +1829,93 @@
+ 	return g_strdup_printf("https://%s", uri);
+ }
+ 
++/*
++ * keyscript asks for what a page can't do: "open:<uri>", "tabopen:<uri>",
++ * "yank:<text>", "paste", "tabpaste", "close", "tabnext", "tabprev",
++ * "find:<text>", "findnext", "findprev", "findclear", "reloadhard"
++ */
++void
++keymessage(WebKitUserContentManager *m, WebKitJavascriptResult *r, Client *c)
++{
++	JSCValue *v = webkit_javascript_result_get_js_value(r);
++	char *msg, *arg;
++	Client *t;
++
++	if (!jsc_value_is_string(v))
++		return;
++	/* windows opened from a page share its manager: a key came from the
++	 * one that has focus */
++	for (t = clients; t; t = t->next)
++		if (gtk_window_is_active(GTK_WINDOW(t->win)))
++			c = t;
++
++	msg = jsc_value_to_string(v);
++	if ((arg = strchr(msg, ':')))
++		*arg++ = '\0';
++	else
++		arg = "";
++
++	if (!strcmp(msg, "open"))
++		loaduri(c, &(Arg){ .v = arg });
++	else if (!strcmp(msg, "tabopen"))
++		newwindow(c, &(Arg){ .v = arg }, 0);
++	else if (!strcmp(msg, "yank"))
++		gtk_clipboard_set_text(gtk_clipboard_get(GDK_SELECTION_CLIPBOARD),
++		                       arg, -1);
++	else if (!strcmp(msg, "paste"))
++		gtk_clipboard_request_text(gtk_clipboard_get(
++		                           GDK_SELECTION_CLIPBOARD), pasteuri, c);
++	else if (!strcmp(msg, "tabpaste"))
++		gtk_clipboard_request_text(gtk_clipboard_get(
++		                           GDK_SELECTION_CLIPBOARD), tabpasteuri, c);
++	else if (!strcmp(msg, "tabnext"))
++		tabbedkey(XK_l, ControlMask|ShiftMask);
++	else if (!strcmp(msg, "tabprev"))
++		tabbedkey(XK_h, ControlMask|ShiftMask);
++	else if (!strcmp(msg, "find"))
++		webkit_find_controller_search(c->finder, arg, findopts, G_MAXUINT);
++	else if (!strcmp(msg, "findnext"))
++		webkit_find_controller_search_next(c->finder);
++	else if (!strcmp(msg, "findprev"))
++		webkit_find_controller_search_previous(c->finder);
++	else if (!strcmp(msg, "findclear"))
++		webkit_find_controller_search_finish(c->finder);
++	else if (!strcmp(msg, "reloadhard"))
++		reload(c, &(Arg){ .i = 1 });
++	else if (!strcmp(msg, "close"))
++		closeview(c->view, c);
++
++	g_free(msg);
++}
++
++/* tabbed has no IPC for its tabs, so this presses its keys (MODKEY|ShiftMask
++ * + h/l in its stock config.h) on the tabbed window */
++void
++tabbedkey(KeySym keysym, unsigned int state)
++{
++	XEvent ev = { 0 };
++
++	if (!embed)
++		return;
++	ev.xkey.type = KeyPress;
++	ev.xkey.display = dpy;
++	ev.xkey.window = embed;
++	ev.xkey.root = DefaultRootWindow(dpy);
++	ev.xkey.time = CurrentTime;
++	ev.xkey.same_screen = True;
++	ev.xkey.keycode = XKeysymToKeycode(dpy, keysym);
++	ev.xkey.state = state;
++	XSendEvent(dpy, embed, False, KeyPressMask, &ev);
++	XFlush(dpy);
++}
++
++void
++tabpasteuri(GtkClipboard *clipboard, const char *text, gpointer d)
++{
++	if (text)
++		newwindow((Client *)d, &(Arg){ .v = text }, 0);
++}
++
+ void
+ pasteuri(GtkClipboard *clipboard, const char *text, gpointer d)
+ {
+--- a/config.def.h
++++ b/config.def.h
+@@ -6,6 +6,7 @@
+ static char *certdir        = "~/.surf/certificates/";
+ static char *cachedir       = "~/.surf/cache/";
+ static char *cookiefile     = "~/.surf/cookies.txt";
++static char *keyscript      = "~/.surf/keys.js"; /* own script world, see surf.c */
+ 
+ static SearchEngine searchengines[] = {
+ 	{ " ", "https://duckduckgo.com/?q=%s" },

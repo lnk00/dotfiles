@@ -11,6 +11,10 @@
  *   chromekeys' Ctrl+u (view source) has nothing to bind to: surf 2.1 has no
  *   source action. Its Ctrl+Shift+u (inspector) is tabbed's own key, so the
  *   inspector stays on stock Ctrl+Shift+o
+ * - keyscript (surf-keyscript.diff, ours): ~/.surf/keys.js gives Tridactyl's
+ *   keys (home/surf.nix). For it, Escape and Ctrl+c no longer stop loading:
+ *   surf would eat them before the page, and keys.js needs Escape to leave a
+ *   text field and cancel, the page Ctrl+c to copy. x stops loading instead
  */
 
 /* modifier 0 means no modifier */
@@ -21,6 +25,7 @@ static char *styledir       = "~/.surf/styles/";
 static char *certdir        = "~/.surf/certificates/";
 static char *cachedir       = "~/.surf/cache/";
 static char *cookiefile     = "~/.surf/cookies.txt";
+static char *keyscript      = "~/.surf/keys.js"; /* own script world, see surf.c */
 
 static SearchEngine searchengines[] = {
 	{ " ", "https://duckduckgo.com/?q=%s" },
@@ -154,8 +159,6 @@ static Key keys[] = {
 	{ MODKEY,                GDK_KEY_g,      spawn,      SETPROP("_SURF_URI", "_SURF_GO", PROMPT_GO) },
 	{ MODKEY,                GDK_KEY_slash,  spawn,      SETPROP("_SURF_FIND", "_SURF_FIND", PROMPT_FIND) },
 
-	{ 0,                     GDK_KEY_Escape, stop,       { 0 } },
-	{ MODKEY,                GDK_KEY_c,      stop,       { 0 } },
 
 	{ MODKEY|GDK_SHIFT_MASK, GDK_KEY_r,      reload,     { .i = 1 } },
 	{ MODKEY,                GDK_KEY_r,      reload,     { .i = 0 } },

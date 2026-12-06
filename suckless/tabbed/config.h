@@ -1,5 +1,6 @@
-/* tabbed 0.9 config.def.h, with one delta: black text on white, the selected and
- * urgent tabs inverted */
+/* tabbed 0.9 config.def.h, with two deltas: black text on white, the selected and
+ * urgent tabs inverted; and no Ctrl+u / Ctrl+Shift+u (urgent tab), so surf's keys.js
+ * gets Ctrl+u (half a page up, as in Tridactyl) */
 
 /* See LICENSE file for copyright and license details. */
 
@@ -62,8 +63,6 @@ static const Key keys[] = {
 
 	{ MODKEY,               XK_q,      killclient,  { 0 } },
 
-	{ MODKEY,               XK_u,      focusurgent, { 0 } },
-	{ MODKEY|ShiftMask,     XK_u,      toggle,      { .v = (void*) &urgentswitch } },
 
 	{ 0,                    XK_F11,    fullscreen,  { 0 } },
 };
