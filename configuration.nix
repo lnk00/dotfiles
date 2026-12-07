@@ -11,7 +11,7 @@ in
 {
   imports = [
     ./hardware-configuration.nix
-    ./suckless
+    ./desktop.nix
   ];
 
   boot.loader.systemd-boot.enable = true;
@@ -41,8 +41,7 @@ in
   users.users.lnk0 = {
     isNormalUser = true;
     uid = 1000;
-    # input: voxtype reads Super+R straight from the keyboards (home/voxtype.nix)
-    extraGroups = [ "wheel" "networkmanager" "video" "audio" "input" ];
+    extraGroups = [ "wheel" "networkmanager" "video" "audio" ];
     hashedPasswordFile = "/var/lib/secrets/lnk0.hash";
   };
 

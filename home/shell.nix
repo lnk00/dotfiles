@@ -31,15 +31,12 @@ in
     enable = true;
     # /etc/nixos is owned by lnk0: evaluate as the user, sudo only to activate
     shellAliases.sys-rebuild = "nixos-rebuild switch --flake /etc/nixos#nixos --sudo";
-    # bump every flake input (nixpkgs, home-manager) in flake.lock, then switch
+    # bump every flake input (nixpkgs, home-manager, nwm) in flake.lock, then switch
     shellAliases.sys-update = "nix flake update --flake /etc/nixos && nixos-rebuild switch --flake /etc/nixos#nixos --sudo";
-    # nnn -e opens text files in $EDITOR (vis)
-    shellAliases.sys-edit = "nnn -e /etc/nixos";
     # --operator lets lnk0 run tailscale without sudo afterwards;
     # `up` errors unless every non-default flag is repeated
     shellAliases.ts = "sudo tailscale up --operator=lnk0 --accept-routes";
     shellAliases.now = "date '+%A %-d %B %Y, %H:%M'";
     shellAliases.e = "vis";
-    shellAliases.f = "nnn";
   };
 }
