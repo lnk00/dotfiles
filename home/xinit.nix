@@ -11,6 +11,8 @@
 
   # startx runs this: nwm is the whole session
   home.file.".xinitrc".text = ''
+    # key repeat after 200 ms, 75 a second (X's default: 660 ms, 25 a second)
+    xset r rate 200 75
     exec nwm
   '';
 }
