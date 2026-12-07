@@ -3,13 +3,22 @@
 -- lists the files: dotfiles too, but neither .git nor what .gitignore ignores.
 -- fzy takes the whole screen, cleared first; vis repaints itself after. Esc,
 -- or a query that matches no file, opens nothing. home/vis.nix installs this
--- as ~/.config/vis/plugins/fzy-open.lua
+-- as ~/.config/vis/plugins/fzy-open.lua; plugins/recent (Space b) opens its
+-- pick with open() too
 
-local list = "rg --files --hidden --glob '!.git'"
+local M = {}
+
 local clear = "printf '\\033[H\\033[2J' > /dev/tty"
 
-local function pick()
-	local status, out, err = vis:pipe(clear .. '; ' .. list .. ' | fzy -l 1000')
+-- fzy over the output of the shell command list, or over choices (a string,
+-- a file per line) when given; the file picked opens in the current window
+function M.open(list, choices)
+	local status, out, err
+	if choices then
+		status, out, err = vis:pipe(choices, clear .. '; fzy -l 1000')
+	else
+		status, out, err = vis:pipe(clear .. '; ' .. list .. ' | fzy -l 1000')
+	end
 	if status ~= 0 then
 		if err and err ~= '' then
 			vis:info('fzy: ' .. err:gsub('\n.*', ''))
@@ -31,9 +40,15 @@ local function pick()
 	vis:command('e ' .. q .. file .. q)
 end
 
+local function pick()
+	M.open("rg --files --hidden --glob '!.git'")
+end
+
 vis:command_register('fzy', function()
 	pick()
 	return true
 end, 'Open a file picked with fzy')
 
 vis:map(vis.modes.NORMAL, ' f', pick, 'Open a file picked with fzy')
+
+return M

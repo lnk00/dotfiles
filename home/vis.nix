@@ -56,6 +56,7 @@ in
   xdg.configFile."vis/lexers/svelte.lua".source = ./vis/svelte.lua;
   xdg.configFile."vis/plugins/vis-lspc".source = vis-lspc;
   xdg.configFile."vis/plugins/fzy-open.lua".source = ./vis/fzy-open.lua;
+  xdg.configFile."vis/plugins/recent.lua".source = ./vis/recent.lua;
 
   # the stock visrc, plus the theme, plus:
   # - .odin files are Odin and .svelte files Svelte (the lexers above); .mts
@@ -76,6 +77,9 @@ in
   #   suckless/vis/vis-split-below.diff) with the cursor in it; q closes it
   # - fzy-open (ours, vis/fzy-open.lua): Space f or :fzy picks a file under
   #   the working directory with fzy and opens it in the current window
+  # - recent (ours, vis/recent.lua): Space b or :recent picks one of the files
+  #   opened lately under the working directory, newest first, as helix's
+  #   buffer picker; vis keeps the list in ~/.local/state/vis/recent
   # - every window: relative line numbers (the cursor's line shows its own
   #   number), at least 3 columns for them (numberwidth counts the space
   #   after the number too, hence 4) so the text doesn't shift as a file
@@ -124,6 +128,7 @@ in
     lspc.show_message = 'open'
 
     require('plugins/fzy-open')
+    require('plugins/recent')
 
     vis.events.subscribe(vis.events.INIT, function()
       vis:command('set theme mono')
