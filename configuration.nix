@@ -1,4 +1,4 @@
-{ lib, pkgs, hunk, ... }:
+{ lib, pkgs, ... }:
 
 let
   # nixpkgs' AppImage sandbox lacks libgpg-error, so Qt's xcb plugin fails and Vial exits at launch
@@ -90,7 +90,6 @@ in
     useGlobalPkgs = true;
     useUserPackages = true;
     backupFileExtension = "hm-bak";
-    extraSpecialArgs = { inherit hunk; };
     users.lnk0 = import ./home;
   };
 

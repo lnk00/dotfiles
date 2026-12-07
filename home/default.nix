@@ -10,7 +10,6 @@
     ./passwords.nix
     ./voxtype.nix
     ./vis.nix
-    ./hunk.nix
     ./screenshot.nix
   ];
 
