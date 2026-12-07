@@ -1,15 +1,59 @@
-vis-lspc, fixes for this vis and ols, and hover as a pager:
+vis-lspc, fixes for this vis, ols, gopls, typescript-language-server and svelteserver,
+and hover as a pager:
 * pick the style API by what vis offers (vis.ui.style_push / style_define), not by
   vis.API: nixpkgs' vis 0.9 snapshot reports API 0 but only has the new API, so the
   diagnostics highlighting called the missing win:style_define and failed
 * a definition answer can be a single Location (the LSP spec allows it, and ols sends
   one): treat the result as a list only when it is one, instead of dropping it
 * show_message = 'open' windows close with q, and the hover one keeps the focus
+* JavaScript and TypeScript files open with the spec's language ids, javascript and
+  typescript (javascriptreact and typescriptreact for .jsx and .tsx), not jsx and
+  tsx: typescript-language-server then guesses from the extension, and refuses the
+  file when it can't (.mjs, .cjs, .mts, .cts)
+* a workspace/configuration answer without settings is an array of nulls, one per
+  item asked: it inserted nil, which a Lua table drops, so it sent {} and gopls
+  failed to load the workspace
+* the diagnostics marks (highlight_diagnostics 'line'):
+  - cover the line number column: they were as many cells as the line's own digits
+    from the left edge, which misses the number once it is right-aligned in a wider
+    column (numberwidth, or relative numbers)
+  - land on the right row: the LSP line, counted from 0, went to a function that
+    counts from 1, so a mark could sit a row off and one on the first line was lost
+  - show the most severe diagnostic of a line: the last mark drawn on a cell replaces
+    the ones before, and a hint drawn after an error hid it
+* a server that waits to be asked for diagnostics (pull, as svelteserver does with
+  this client) is asked when a file opens too: it was only asked after a save or a
+  request, so a file showed no marks until then
+* every window keeps its marks: the redraw hook marked the focused window whichever
+  one it was called for, so a file lost its marks while the hover window or another
+  split had the focus. The marks go on at UI_DRAW, once vis has drawn the windows'
+  line numbers (they draw over marks put on at WIN_HIGHLIGHT), on each window
 
 diff -ru a/init.lua b/init.lua
 --- a/init.lua
 +++ b/init.lua
-@@ -451,7 +451,7 @@
+@@ -73,15 +73,17 @@
+ assert(vis_pid)
+ 
+ -- mapping function between vis lexer names and LSP languageIds
+-local function syntax_to_languageId(syntax)
++local function syntax_to_languageId(syntax, path)
+   -- LuaFormatter off
+   local map = {
+     ansi_c = 'c',
+-    javascript = 'jsx',
+-    typescript = 'tsx',
+   }
+   -- LuaFormatter on
+ 
++  -- vis lexes .jsx and .tsx files as javascript and typescript
++  if (syntax == 'javascript' or syntax == 'typescript') and path and path:match('%.[jt]sx$') then
++    return syntax .. 'react'
++  end
+   return map[syntax] or syntax
+ end
+ 
+@@ -451,7 +453,7 @@
  
  --- Present a message to the user
  -- TODO: use a dedicated lspc message window
@@ -18,7 +62,7 @@ diff -ru a/init.lua b/init.lua
    local current_win = vis.win
  
    if string.find(string.sub(msg, 2, -2), '\n') then
-@@ -469,6 +469,14 @@
+@@ -469,6 +471,14 @@
  
        vis.win.file:insert(0, msg)
        vis.win.selection.pos = 0
@@ -33,7 +77,28 @@ diff -ru a/init.lua b/init.lua
      else
        lspc:err('invalid message configuration "' .. lspc.show_message .. '".')
      end
-@@ -594,7 +602,7 @@
+@@ -561,8 +571,9 @@
+   end
+ end
+ 
+--- translate file line number to the relative row the line is displayed in the view of a window
+--- returns an integer relative to the window if line is in view (starting at 1)
++-- translate file line number (counted from 1, as vis does) to the relative row the line is
++-- displayed in the view of a window
++-- returns an integer relative to the window if line is in view (starting at 0)
+ -- returns nil otherwise
+ local function file_lineno_to_viewport_lineno(win, file_lineno)
+   -- The line is not in the current viewport
+@@ -575,7 +586,7 @@
+     return file_lineno - win.viewport.lines.start
+   else -- Determine the position in the viewport considering possible prior wrapped lines
+     local view_lineno = 0
+-    for n = win.viewport.lines.start, file_lineno do
++    for n = win.viewport.lines.start, file_lineno - 1 do
+       view_lineno = view_lineno + 1
+       -- Wrapped lines shift our displayed line down
+       local line_len = #win.file.lines[n]
+@@ -594,7 +605,7 @@
  local function lspc_highlight_server_diagnostics(win, server_diagnostics, style)
    if not style then
      if not lspc.diagnostic_style_id then
@@ -42,7 +107,49 @@ diff -ru a/init.lua b/init.lua
          lspc.diagnostic_style_id = vis.ui:style_push()
        else
          lspc.diagnostic_style_id = win.STYLE_LEXER_MAX
-@@ -755,7 +763,7 @@
+@@ -610,7 +621,17 @@
+     [4] = lspc.diagnostic_styles.hint,
+   }
+ 
+-  for _, diagnostic in ipairs(server_diagnostics) do
++  -- The most severe last: on a line with several, the last mark replaces the
++  -- ones before it.
++  local sorted = {}
++  for i, diagnostic in ipairs(server_diagnostics) do
++    sorted[i] = diagnostic
++  end
++  table.sort(sorted, function(a, b)
++    return (a.severity or 1) > (b.severity or 1)
++  end)
++
++  for _, diagnostic in ipairs(sorted) do
+     local diagnostic_style = level_mapping[diagnostic.severity] or level_mapping[1]
+     assert(util.style_define(style, diagnostic_style))
+ 
+@@ -634,11 +655,18 @@
+       local start_line = diagnostic.range.start.line
+       local end_line = diagnostic.range['end'].line
+       for line = start_line, end_line, 1 do
+-        local row = file_lineno_to_viewport_lineno(win, line)
++        -- LSP lines count from 0, vis's from 1
++        local lineno = line + 1
++        local row = file_lineno_to_viewport_lineno(win, lineno)
+         if row then
+-          -- Heuristic how many cells need to be styled
+-          -- (at least one plus the decimal places of the line number).
+-          for i = 0, #('' .. line) do
++          -- The line number column: the cells left of the text, but the space
++          -- after the number. Without one, a heuristic: one cell plus the
++          -- decimal places of the line number.
++          local last = win.width - win.viewport.width - 2
++          if last < 0 then
++            last = #('' .. lineno)
++          end
++          for i = 0, last do
+             win:style_pos(style, i, row)
+           end
+         end
+@@ -755,7 +783,7 @@
  
    local location
    -- result actually a list of results
@@ -51,7 +158,7 @@ diff -ru a/init.lua b/init.lua
      location = lspc_select_location(result)
      if not location then
        return
-@@ -913,7 +921,7 @@
+@@ -913,7 +941,7 @@
        markup_kind = 'text'
      end
    end
@@ -60,6 +167,64 @@ diff -ru a/init.lua b/init.lua
  end
  
  local function lspc_handle_signature_help_method_response(win, result, call_pos)
+@@ -1078,10 +1106,11 @@
+     local scope = item.scopeUri and uri_to_path(item.scopeUri)
+     local effective_settings = settings.effective_settings(ls, item.section, scope)
+     -- If we can not provide any settings LSP requires that null is present in the result array.
++    -- A Lua table cannot hold nil: json.null is the json module's stand-in.
+     if next(effective_settings) then
+       table.insert(results, effective_settings)
+     else
+-      table.insert(results, nil)
++      table.insert(results, lspc.json.null)
+     end
+   end
+   response.result = results
+@@ -1294,13 +1323,16 @@
+   local params = {
+     textDocument = {
+       uri = 'file://' .. file.path,
+-      languageId = syntax_to_languageId(win.syntax),
++      languageId = syntax_to_languageId(win.syntax, file.path),
+       version = 0,
+       text = file:content(0, file.size),
+     },
+   }
+ 
+   ls:send_notification('textDocument/didOpen', params)
++  -- a server that waits to be asked for diagnostics (svelteserver) has them
++  -- marked from the start too, not from the first save on
++  ls:request_diagnostics(win)
+ 
+   vis.events.emit(lspc.events.LS_DID_OPEN, ls, file)
+ end
+@@ -2019,8 +2051,11 @@
+   end
+ end)
+ 
+-local function highlight_event()
+-  local win = vis.win
++-- Mark the window drawn, not the focused one. WIN_HIGHLIGHT comes as vis draws
++-- a window, in time for 'range' marks on its text but before it draws the line
++-- numbers over 'line' marks; UI_DRAW comes once every window is drawn, so
++-- 'line' marks stay, and goes to each window.
++local function highlight_event(win)
+   if not win or not win.file then
+     return
+   end
+@@ -2032,7 +2067,11 @@
+ end
+ 
+ vis.events.subscribe(vis.events.WIN_HIGHLIGHT, highlight_event)
+-vis.events.subscribe(vis.events.UI_DRAW, highlight_event)
++vis.events.subscribe(vis.events.UI_DRAW, function()
++  for win in vis:windows() do
++    highlight_event(win)
++  end
++end)
+ 
+ vis.events.subscribe(vis.events.FILE_OPEN, function(file)
+   local win = vis.win
 diff -ru a/util.lua b/util.lua
 --- a/util.lua
 +++ b/util.lua

@@ -2,8 +2,9 @@
 
 let
   # LSP client for vis; main is the branch for vis 0.9's communicate API.
-  # vis-lspc.diff (ours) fixes diagnostics highlighting with this vis build and
-  # go-to-definition with ols
+  # vis-lspc.diff (ours) fixes diagnostics highlighting with this vis build,
+  # go-to-definition with ols, and the language ids typescript-language-server
+  # gets
   vis-lspc = pkgs.applyPatches {
     name = "vis-lspc";
     src = pkgs.fetchFromGitLab {
@@ -49,19 +50,28 @@ in
     lexers.STYLE_CODE = 'bold'
   '';
 
-  # vis has no Odin lexer; ~/.config/vis/lexers comes before its own
+  # vis has no Odin or Svelte lexer (both ours); ~/.config/vis/lexers comes
+  # before its own
   xdg.configFile."vis/lexers/odin.lua".source = ./vis/odin.lua;
+  xdg.configFile."vis/lexers/svelte.lua".source = ./vis/svelte.lua;
   xdg.configFile."vis/plugins/vis-lspc".source = vis-lspc;
   xdg.configFile."vis/plugins/fzy-open.lua".source = ./vis/fzy-open.lua;
 
   # the stock visrc, plus the theme, plus:
-  # - .odin files are Odin (the lexer above)
-  # - vis-lspc, with ols for Odin. Language servers come from each project's
-  #   flake (start vis in its `dev` shell), so only the ones on PATH when vis
-  #   starts are kept: vis-lspc warns about a configured server it can't find.
+  # - .odin files are Odin and .svelte files Svelte (the lexers above); .mts
+  #   and .cts files are TypeScript. vis has Go, JavaScript and TypeScript
+  # - vis-lspc, with ols for Odin and svelteserver (svelte-language-server)
+  #   for Svelte; vis-lspc itself has gopls for Go and
+  #   typescript-language-server for JavaScript and TypeScript, which runs the
+  #   project's node_modules/typescript. Language servers come from each
+  #   project's flake (start vis in its `dev` shell), so only the ones on PATH
+  #   when vis starts are kept: vis-lspc warns about a configured server it
+  #   can't find.
   #   gd / Ctrl+] definition (Ctrl+t back), gr references, K hover,
   #   Ctrl+Space completion, Space e/n/N diagnostics, :lspc-rename,
-  #   :lspc-format. Errors are inverted, warnings and hints underlined. Docs
+  #   :lspc-format. A line with an error has its number inverted, one with a
+  #   warning or hint underlined. Servers' own messages show from warnings up
+  #   (message_level 2), so gopls's "Finished loading packages" doesn't. Docs
   #   (K) open in their own window below the file (show_message 'open' and
   #   suckless/vis/vis-split-below.diff) with the cursor in it; q closes it
   # - fzy-open (ours, vis/fzy-open.lua): Space f or :fzy picks a file under
@@ -78,9 +88,17 @@ in
     require('vis')
 
     vis.ftdetect.extensions.odin = 'odin'
+    vis.ftdetect.extensions.svelte = 'svelte'
+    vis.ftdetect.extensions.mts = 'typescript'
+    vis.ftdetect.extensions.cts = 'typescript'
 
     local lspc = require('plugins/vis-lspc')
     lspc.ls_map.odin = { name = 'ols', cmd = 'ols', roots = { 'ols.json', '.git' } }
+    lspc.ls_map.svelte = {
+      name = 'svelte',
+      cmd = 'svelteserver --stdio',
+      roots = { 'svelte.config.js', 'package.json' },
+    }
     local function on_path(exe)
       for dir in (os.getenv('PATH') or ""):gmatch('[^:]+') do
         local f = io.open(dir .. '/' .. exe)
@@ -96,6 +114,7 @@ in
         lspc.ls_map[syntax] = nil
       end
     end
+    lspc.message_level = 2
     lspc.diagnostic_styles = {
       error = 'reverse',
       warning = 'underlined',
