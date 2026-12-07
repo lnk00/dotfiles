@@ -10,11 +10,7 @@
 # The server and the email live in rbw's own config (~/.config/rbw), asked on
 # the first run, so they stay out of git
 let
-  # Ctrl+r in the prompt shows the typed master password, and hides it again
-  # (hidden at first: it could pop up while sharing the screen)
-  pinentry-dmenu = pkgs.pinentry-dmenu.overrideAttrs (old: {
-    patches = (old.patches or [ ]) ++ [ ./pinentry-dmenu-showpin.diff ];
-  });
+  inherit (pkgs) pinentry-dmenu;
 
   passwords = pkgs.writeShellApplication {
     name = "passwords";
