@@ -2,12 +2,15 @@
 
 # The desktop: nwm on X11, started with startx from tty1 (home/xinit.nix), with
 # dmenu, vis, qutebrowser and alacritty. All stock, no patches, no config files,
-# with one change: nwm's default config.hpp opens kitty on Super+Return, here
-# alacritty
+# with two changes to nwm's default config.hpp: Super+Return opens alacritty, not
+# kitty, and windows have 12px gaps (stock 0, which leaves Super+a, toggle_gap,
+# with nothing to toggle)
 let
   nwm' = nwm.packages.${pkgs.stdenv.hostPlatform.system}.default.overrideAttrs (old: {
     postPatch = (old.postPatch or "") + ''
-      substituteInPlace src/default-config.hpp --replace-fail '"kitty"' '"alacritty"'
+      substituteInPlace src/default-config.hpp \
+        --replace-fail '"kitty"' '"alacritty"' \
+        --replace-fail 'GAP_SIZE            0' 'GAP_SIZE            12'
     '';
   });
 in
