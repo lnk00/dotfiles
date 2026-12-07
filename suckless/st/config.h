@@ -1,10 +1,8 @@
 /* st 0.9.3 config.def.h as patched by scrollback and scrollback-mouse, with these
  * deltas only: black text on white, a black cursor, cyan and bright cyan set to the
- * one accent, teal #008080 (st-monochrome.diff turns every other colour into black or
- * white, so the rest of the 16-colour palette stays stock), a 14px font (stock 12),
- * 8px of padding around the text (borderpx), and
- * Alt+Space to read the scrollback in vis (externalpipe + st-externalpipe-history), and
- * Alt+u to open a link from it in Firefox (st-urls) */
+ * accent, teal #008080, green and yellow (normal and bright) darkened so they read on
+ * white, a 14px font (stock 12) and 8px of padding around the text (borderpx). The
+ * rest of the palette is stock: xterm's, which is also black on white by default */
 
 /* See LICENSE file for copyright and license details. */
 
@@ -106,21 +104,21 @@ static const char *colorname[] = {
 	/* 8 normal colors */
 	"black",
 	"red3",
-	"green3",
-	"yellow3",
+	"#008000", /* green: stock green3 is too light on white */
+	"#9a6700", /* yellow: stock yellow3 is too light on white */
 	"blue2",
 	"magenta3",
-	"#008080", /* the accent, teal: the one colour st-monochrome lets through */
+	"#008080", /* cyan: the accent, teal */
 	"gray90",
 
-	/* 8 bright colors */
+	/* 8 bright colors; st draws bold text in colours 0-7 with these */
 	"gray50",
 	"red",
-	"green",
-	"yellow",
+	"#008000", /* bright green, as green: stock #00ff00 can't be read on white */
+	"#9a6700", /* bright yellow, as yellow: stock #ffff00 can't be read on white */
 	"#5c5cff",
 	"magenta",
-	"#008080", /* the accent again, for bold cyan */
+	"#008080", /* bright cyan: the accent again */
 	"white",
 
 	[255] = 0,
@@ -197,13 +195,6 @@ static MouseShortcut mshortcuts[] = {
 #define MODKEY Mod1Mask
 #define TERMMOD (ControlMask|ShiftMask)
 
-/* Alt+Space: the scrollback and the screen in vis, in a new window (st-scrollback,
- * suckless/default.nix) */
-static char *scrollbackcmd[] = { "st-scrollback", NULL };
-/* Alt+u: the links in the scrollback and on the screen, in dmenu, newest first;
- * the one picked opens in Firefox (st-urls, suckless/default.nix) */
-static char *urlcmd[] = { "st-urls", NULL };
-
 static Shortcut shortcuts[] = {
 	/* mask                 keysym          function        argument */
 	{ XK_ANY_MOD,           XK_Break,       sendbreak,      {.i =  0} },
@@ -218,8 +209,6 @@ static Shortcut shortcuts[] = {
 	{ TERMMOD,              XK_Y,           selpaste,       {.i =  0} },
 	{ ShiftMask,            XK_Insert,      selpaste,       {.i =  0} },
 	{ TERMMOD,              XK_Num_Lock,    numlock,        {.i =  0} },
-	{ Mod1Mask,             XK_space,       externalpipe,   {.v = scrollbackcmd } },
-	{ Mod1Mask,             XK_u,           externalpipe,   {.v = urlcmd } },
 	{ ShiftMask,            XK_Page_Up,     kscrollup,      {.i = -1} },
     { ShiftMask,            XK_Page_Down,   kscrolldown,    {.i = -1} },
 };
