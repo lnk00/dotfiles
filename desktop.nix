@@ -1,7 +1,7 @@
 { pkgs, nwm, ... }:
 
 # The desktop: nwm on X11, started with startx from tty1 (home/xinit.nix), with
-# dmenu, vis, qutebrowser and alacritty. All stock, no patches, no config files,
+# dmenu, vis, qutebrowser, alacritty and yazi. All stock, no patches, no config files,
 # with two changes to nwm's default config.hpp: Super+Return opens alacritty, not
 # kitty, and windows have 12px gaps (stock 0, which leaves Super+a, toggle_gap,
 # with nothing to toggle)
@@ -39,6 +39,9 @@ in
     vis
     qutebrowser
     alacritty
+    # nixpkgs' yazi carries its preview and search helpers (ffmpeg, poppler, fd,
+    # ripgrep, fzf, zoxide, chafa...) on its own PATH
+    yazi
     # vis's filetype plugin runs `file --mime-type` on files it can't place by name;
     # without it the shell's error lands on top of vis's screen
     file
