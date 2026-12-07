@@ -1,0 +1,84 @@
+dmenu-barborder (ours, on dmenu 5.4 with dmenu-tabcycle): a line between dmenu and
+the windows, as dwm-barborder draws for dwm's bar: along the top of a bottom dmenu,
+the bottom of a top one, borderpx thick (config.h), in SchemeNorm's foreground. The
+window is borderpx taller for it and draws the menu in the rest, so a one-line
+dmenu is exactly as tall as dwm's bar and its line falls on the bar's.
+
+--- a/dmenu.c
++++ b/dmenu.c
+@@ -147,24 +147,28 @@
+ {
+ 	unsigned int curpos;
+ 	struct item *item;
+-	int x = 0, y = 0, w;
++	/* the line between dmenu and the windows takes borderpx rows of the
++	 * window, the top ones of a bottom dmenu or the bottom ones of a top one
++	 * (setup() adds them to mh); the menu is drawn in the rest, from ty */
++	int ty = topbar ? 0 : borderpx;
++	int x = 0, y = ty, w;
+ 
+ 	drw_setscheme(drw, scheme[SchemeNorm]);
+ 	drw_rect(drw, 0, 0, mw, mh, 1, 1);
+ 
+ 	if (prompt && *prompt) {
+ 		drw_setscheme(drw, scheme[SchemeSel]);
+-		x = drw_text(drw, x, 0, promptw, bh, lrpad / 2, prompt, 0);
++		x = drw_text(drw, x, ty, promptw, bh, lrpad / 2, prompt, 0);
+ 	}
+ 	/* draw input field */
+ 	w = (lines > 0 || !matches) ? mw - x : inputw;
+ 	drw_setscheme(drw, scheme[SchemeNorm]);
+-	drw_text(drw, x, 0, w, bh, lrpad / 2, text, 0);
++	drw_text(drw, x, ty, w, bh, lrpad / 2, text, 0);
+ 
+ 	curpos = TEXTW(text) - TEXTW(&text[cursor]);
+ 	if ((curpos += lrpad / 2 - 1) < w) {
+ 		drw_setscheme(drw, scheme[SchemeNorm]);
+-		drw_rect(drw, x + curpos, 2, 2, bh - 4, 1, 0);
++		drw_rect(drw, x + curpos, ty + 2, 2, bh - 4, 1, 0);
+ 	}
+ 
+ 	if (lines > 0) {
+@@ -177,17 +181,20 @@
+ 		w = TEXTW("<");
+ 		if (curr->left) {
+ 			drw_setscheme(drw, scheme[SchemeNorm]);
+-			drw_text(drw, x, 0, w, bh, lrpad / 2, "<", 0);
++			drw_text(drw, x, ty, w, bh, lrpad / 2, "<", 0);
+ 		}
+ 		x += w;
+ 		for (item = curr; item != next; item = item->right)
+-			x = drawitem(item, x, 0, textw_clamp(item->text, mw - x - TEXTW(">")));
++			x = drawitem(item, x, ty, textw_clamp(item->text, mw - x - TEXTW(">")));
+ 		if (next) {
+ 			w = TEXTW(">");
+ 			drw_setscheme(drw, scheme[SchemeNorm]);
+-			drw_text(drw, mw - w, 0, w, bh, lrpad / 2, ">", 0);
++			drw_text(drw, mw - w, ty, w, bh, lrpad / 2, ">", 0);
+ 		}
+ 	}
++	/* the line, in SchemeNorm's foreground */
++	drw_setscheme(drw, scheme[SchemeNorm]);
++	drw_rect(drw, 0, topbar ? mh - borderpx : 0, mw, borderpx, 1, 0);
+ 	drw_map(drw, win, 0, 0, mw, mh);
+ }
+ 
+@@ -661,7 +668,7 @@
+ 	/* calculate menu geometry */
+ 	bh = drw->fonts->h + 2;
+ 	lines = MAX(lines, 0);
+-	mh = (lines + 1) * bh;
++	mh = (lines + 1) * bh + borderpx; /* + the line drawmenu() draws */
+ #ifdef XINERAMA
+ 	i = 0;
+ 	if (parentwin == root && (info = XineramaQueryScreens(dpy, &n))) {
+--- a/config.def.h
++++ b/config.def.h
+@@ -2,6 +2,7 @@
+ /* Default settings; can be overriden by command line. */
+ 
+ static int topbar = 1;                      /* -b  option; if 0, dmenu appears at bottom     */
++static const unsigned int borderpx = 2;     /* the line between dmenu and the windows */
+ /* -fn option overrides fonts[0]; default X11 font or font set */
+ static const char *fonts[] = {
+ 	"monospace:size=10"

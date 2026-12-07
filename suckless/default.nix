@@ -19,8 +19,12 @@
       };
       dmenu = prev.dmenu.override {
         conf = ./dmenu/config.h;
-        # Tab / Shift+Tab cycle through the matches (ours)
-        patches = [ ./dmenu/dmenu-tabcycle.diff ];
+        # Tab / Shift+Tab cycle through the matches; a line along the top, as on
+        # dwm's bar (both ours). In this order: barborder was made on tabcycle
+        patches = [
+          ./dmenu/dmenu-tabcycle.diff
+          ./dmenu/dmenu-barborder.diff
+        ];
       };
       slock = prev.slock.override { conf = builtins.readFile ./slock/config.h; };
       slstatus = prev.slstatus.override { conf = ./slstatus/config.h; };
