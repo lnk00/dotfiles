@@ -13,18 +13,6 @@
       slock = prev.slock.override { conf = builtins.readFile ./slock/config.h; };
       slstatus = prev.slstatus.override { conf = ./slstatus/config.h; };
 
-      # fuzzy picker for bash's Ctrl+R / h (home/shell.nix) and vis's Space f
-      # (home/vis/fzy-open.lua): matches in cyan, the teal accent, not yellow,
-      # which st-monochrome would draw black like the rest; Tab / Shift+Tab
-      # cycle through the matches as in dmenu (ours)
-      fzy = prev.fzy.overrideAttrs (old: {
-        patches = (old.patches or [ ]) ++ [ ./fzy/fzy-tabcycle.diff ];
-        postPatch = (old.postPatch or "") + ''
-          substituteInPlace src/config.def.h \
-            --replace-fail 'TTY_COLOR_HIGHLIGHT TTY_COLOR_YELLOW' 'TTY_COLOR_HIGHLIGHT TTY_COLOR_CYAN'
-        '';
-      });
-
       # the two patches from st.suckless.org, as they are: scrollback binds
       # Shift+PageUp/PageDown, scrollback-mouse Shift+wheel. In this order: the
       # mouse one was made on top of the other
@@ -65,7 +53,6 @@
     dmenu
     slstatus
     vis
-    fzy
     # vis's filetype plugin runs `file --mime-type` on files it can't place by name;
     # without it the shell's error lands on top of vis's screen
     file
