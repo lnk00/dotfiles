@@ -18,8 +18,7 @@
     # the screen stays on: X blanks it after 10 idle minutes (screen saver) and
     # then powers the monitor off (DPMS) unless told not to. slock (dmenu) locks
     xset s off -dpms
-    # the teal accent (st's cyan) behind the windows (the gaps, an empty tag), so
-    # the white windows and the bar stand out from it
+    # the teal accent (st's cyan) behind the windows, on an empty tag
     ${pkgs.xsetroot}/bin/xsetroot -solid '#008080'
     # dwm's status text
     slstatus &
