@@ -29,9 +29,14 @@
       slock = prev.slock.override { conf = builtins.readFile ./slock/config.h; };
       slstatus = prev.slstatus.override { conf = ./slstatus/config.h; };
 
-      # vis: new windows (splits, LSP docs) open below the current one
+      # vis: new windows (splits, LSP docs) open below the current one; the
+      # cursor's line stays in the middle of the window (both ours). In this
+      # order: center-cursor was made on split-below
       vis = prev.vis.overrideAttrs (old: {
-        patches = (old.patches or [ ]) ++ [ ./vis/vis-split-below.diff ];
+        patches = (old.patches or [ ]) ++ [
+          ./vis/vis-split-below.diff
+          ./vis/vis-center-cursor.diff
+        ];
       });
 
       # fuzzy picker for bash's Ctrl+R / h (home/shell.nix) and vis's Space f

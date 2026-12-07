@@ -1,0 +1,69 @@
+vis center cursor: the focused window keeps the cursor's line in the middle row, as
+vim does with scrolloff=999. Near the start of the file the first line stays at the
+top, and near the end the last line stays at the bottom, so no rows are left empty.
+Written for this config, on vis-split-below; view_center_cursor() is
+view_redraw_center() (zz) run before each draw, when the view can move; it also takes
+back the empty rows vis leaves below the last line when it centers a long jump (G).
+
+diff -ru a/ui-terminal.c b/ui-terminal.c
+--- a/ui-terminal.c
++++ b/ui-terminal.c
+@@ -353,6 +353,11 @@
+ 
+ 	int width = win->width, height = win->height;
+ 
++	/* the focused window keeps the cursor's line in the middle; first, since
++	 * the line numbers' width depends on the lines shown */
++	if (win == win->vis->win && !(win->options & UI_OPTION_ONELINE))
++		view_center_cursor(view);
++
+ 	int sidebar_width = 0;
+ 	if (sidebar) {
+ 		sidebar_width = u32_count_digits(view->lastline->lineno) + 1;
+diff -ru a/view.c b/view.c
+--- a/view.c
++++ b/view.c
+@@ -682,6 +682,30 @@
+ 	view_cursors_to(view->selection, pos);
+ }
+ 
++VIS_INTERNAL void
++view_center_cursor(View *view)
++{
++	Selection *sel = view->selection;
++	int center = view->height / 2;
++	if (!sel->line)
++		return;
++	size_t pos = sel->pos;
++	/* not when the first line is at the top already, nor when the last line
++	 * is in view already: going on would leave rows empty */
++	if (sel->row != center &&
++	    !(sel->row < center && view->start == 0) &&
++	    !(sel->row > center && view->end >= text_size(view->text)))
++		view_redraw_center(view);
++	/* rows left empty below the last line, by centering near the end here or
++	 * by vis itself, which centers the target of a long jump (G): scroll back
++	 * so the last line is at the bottom */
++	int empty = 0;
++	for (Line *l = view->lastline->next; l; l = l->next)
++		empty++;
++	if (empty && view_viewport_up(view, empty))
++		view_cursors_to(sel, pos);
++}
++
+ void view_redraw_bottom(View *view) {
+ 	size_t pos = view->selection->pos;
+ 	view_viewport_up(view, view->height);
+diff -ru a/view.h b/view.h
+--- a/view.h
++++ b/view.h
+@@ -115,6 +115,9 @@
+ VIS_INTERNAL size_t view_scroll_halfpage_down(View*);
+ VIS_INTERNAL void   view_redraw_top(View*);
+ VIS_INTERNAL void   view_redraw_center(View*);
++/* as view_redraw_center, but only when the view can move: the first line
++ * stays at the top and the last at the bottom */
++VIS_INTERNAL void   view_center_cursor(View*);
+ VIS_INTERNAL void   view_redraw_bottom(View*);
+ /**
+  * @}
