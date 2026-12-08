@@ -7,7 +7,7 @@ let
   #   by rill's own Super+-/= step (stock: focus the adjacent output, and there is
   #   one); Super+Shift+j/k move the stack to the next/previous position (stock:
   #   move it to the adjacent output)
-  # - three bindings at the top of .keybindings: its defaults bind no key that starts
+  # - four bindings at the top of .keybindings: its defaults bind no key that starts
   #   a program
   # - the colours of alacritty's github_light (home/alacritty.nix): focused border
   #   blue #0366d6, unfocused border bright white #d1d5da (stock: green, grey), and
@@ -44,6 +44,8 @@ let
             .{ .key = "p", .modifiers = .{ .mod4 = true }, .action = .{ .spawn = .{ "wmenu-run", "-N", "ffffff", "-n", "24292f", "-M", "0366d6", "-m", "ffffff", "-S", "0366d6", "-s", "ffffff" } } },
             // Super+v: clipboard history in wmenu (home/menus.nix)
             .{ .key = "v", .modifiers = .{ .mod4 = true }, .action = .{ .spawn = .{ "clipboard" } } },
+            // Super+Shift+p: Bitwarden passwords in wmenu (home/passwords.nix)
+            .{ .key = "p", .modifiers = .{ .mod4 = true, .shift = true }, .action = .{ .spawn = .{ "passwords" } } },
     '
     rill validate config.zon
     cp config.zon "$out"

@@ -9,6 +9,7 @@
     ./vis.nix
     ./qutebrowser.nix
     ./menus.nix
+    ./passwords.nix
   ];
 
   home.stateVersion = "26.05";
