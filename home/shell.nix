@@ -26,9 +26,14 @@ in
 {
   home.packages = [ dev ];
 
-  # the prompt is NixOS's stock one (programs.bash.promptInit)
   programs.bash = {
     enable = true;
+    # the prompt is NixOS's stock one (programs.bash.promptInit, /etc/bashrc, read
+    # before this file) without its \n, the empty line above every prompt. It is
+    # the first character, except with TERM=xterm, where a title escape comes first
+    initExtra = ''
+      PS1=''${PS1/\\n/}
+    '';
     # /etc/nixos is owned by lnk0: evaluate as the user, sudo only to activate
     shellAliases.sys-rebuild = "nixos-rebuild switch --flake /etc/nixos#nixos --sudo";
     # bump every flake input (nixpkgs, home-manager) in flake.lock, then switch
