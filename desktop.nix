@@ -6,8 +6,24 @@
 # home/river.nix adds Super+Return (alacritty) and Super+p (wmenu-run) to rill's own
 # default config
 {
-  # rill isn't in nixpkgs
-  nixpkgs.overlays = [ (final: prev: { rill = final.callPackage ./pkgs/rill.nix { }; }) ];
+  nixpkgs.overlays = [
+    (final: prev: {
+      # rill isn't in nixpkgs
+      rill = final.callPackage ./pkgs/rill.nix { };
+
+      # key repeat after 200 ms, 75 a second, as on the other setups (river's
+      # default: 400 ms, 40 a second). river takes it only from a client through
+      # river-input-management-v1, which rill doesn't use, so its built-in default
+      # changes instead
+      river = prev.river.overrideAttrs (old: {
+        postPatch = (old.postPatch or "") + ''
+          substituteInPlace river/Keyboard.zig \
+            --replace-fail 'repeat_rate: u31 = 40,' 'repeat_rate: u31 = 75,' \
+            --replace-fail 'repeat_delay: u31 = 400,' 'repeat_delay: u31 = 200,'
+        '';
+      });
+    })
+  ];
 
   # nouveau keeps the atomic KMS ioctl to itself unless told otherwise; the Wayland
   # compositor that ran on this GPU before (Jay, on main) needed it
