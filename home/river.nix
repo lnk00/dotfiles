@@ -39,7 +39,9 @@ let
     substituteInPlace config.zon --replace-fail '    .keybindings = .{' '    .keybindings = .{
             // added (home/river.nix): Super+Return opens alacritty, Super+p wmenu-run
             .{ .key = "Return", .modifiers = .{ .mod4 = true }, .action = .{ .spawn = .{ "alacritty" } } },
-            .{ .key = "p", .modifiers = .{ .mod4 = true }, .action = .{ .spawn = .{ "wmenu-run" } } },
+            // wmenu-run in the github_light colours of alacritty (wmenu has no config file):
+            // text #24292f on #ffffff, prompt and selection white on blue #0366d6
+            .{ .key = "p", .modifiers = .{ .mod4 = true }, .action = .{ .spawn = .{ "wmenu-run", "-N", "ffffff", "-n", "24292f", "-M", "0366d6", "-m", "ffffff", "-S", "0366d6", "-s", "ffffff" } } },
     '
     rill validate config.zon
     cp config.zon "$out"
