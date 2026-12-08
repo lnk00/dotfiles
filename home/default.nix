@@ -7,6 +7,7 @@
     ./river.nix
     ./alacritty.nix
     ./vis.nix
+    ./qutebrowser.nix
   ];
 
   home.stateVersion = "26.05";
