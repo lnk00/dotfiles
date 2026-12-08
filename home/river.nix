@@ -13,8 +13,6 @@ let
   #   blue #0366d6, unfocused border bright white #d1d5da (stock: green, grey), and
   #   swaybg filling the background with its #ffffff at startup (rill and river
   #   draw no background)
-  # - at startup, WAYLAND_DISPLAY into the systemd user environment, for the
-  #   screen-sharing portal (desktop.nix); river leaves it to the session
   # A config file replaces rill's built-in default list of keybindings, so it starts
   # from the whole default file. `rill validate` fails the build if it doesn't parse
   rillConfig = pkgs.runCommand "rill-config.zon" { nativeBuildInputs = [ pkgs.rill ]; } ''
@@ -37,9 +35,7 @@ let
       --replace-fail '.unfocused_color = .{ .r = 160, .g = 160, .b = 160, .a = 1.0 },' \
         '.unfocused_color = .{ .r = 209, .g = 213, .b = 218, .a = 1.0 },' \
       --replace-fail '        // .{ "command", "to", "run" },' \
-        '        .{ "${pkgs.swaybg}/bin/swaybg", "-c", "#ffffff" },
-            // screen sharing: the portal (desktop.nix) needs WAYLAND_DISPLAY
-            .{ "${pkgs.dbus}/bin/dbus-update-activation-environment", "--systemd", "WAYLAND_DISPLAY" },'
+        '        .{ "${pkgs.swaybg}/bin/swaybg", "-c", "#ffffff" },'
     substituteInPlace config.zon --replace-fail '    .keybindings = .{' '    .keybindings = .{
             // added (home/river.nix): Super+Return opens alacritty, Super+p wmenu-run
             .{ .key = "Return", .modifiers = .{ .mod4 = true }, .action = .{ .spawn = .{ "alacritty" } } },
@@ -50,6 +46,19 @@ let
     rill validate config.zon
     cp config.zon "$out"
   '';
+
+  # river's init command (-c), run with WAYLAND_DISPLAY set: start the systemd
+  # graphical session, then rill. The screen-sharing portal (desktop.nix) is a
+  # systemd user service that runs only in a graphical session
+  # (Requisite=graphical-session.target) and needs the Wayland socket; started from
+  # a tty, river gives it neither. Stop first, so a new river restarts the portal
+  # with its new socket
+  riverInit = pkgs.writeShellScript "river-init" ''
+    systemctl --user stop river-session.target
+    ${pkgs.dbus}/bin/dbus-update-activation-environment --systemd WAYLAND_DISPLAY
+    systemctl --user start river-session.target
+    exec rill
+  '';
 in
 {
   # log in on tty1 and river starts, with rill as its window manager; any other tty
@@ -58,9 +67,18 @@ in
     if [ -z "$WAYLAND_DISPLAY" ] && [ "$(tty)" = /dev/tty1 ]; then
       # render on the 4060 Ti, which drives the monitor (desktop.nix)
       export WLR_DRM_DEVICES=/dev/dri/nvidia-card
-      exec river -c rill
+      exec river -c ${riverInit}
     fi
   '';
+
+  # graphical-session.target can't be started by hand; this target pulls it in
+  # (as Home Manager's sway-session.target does)
+  systemd.user.targets.river-session.Unit = {
+    Description = "river session";
+    BindsTo = [ "graphical-session.target" ];
+    Wants = [ "graphical-session-pre.target" ];
+    After = [ "graphical-session-pre.target" ];
+  };
 
   xdg.configFile."rill/config.zon".source = rillConfig;
 }

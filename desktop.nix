@@ -58,8 +58,8 @@
   # which hands it to xdg-desktop-portal-wlr (xdpw); river has the wlroots capture
   # protocols, for whole outputs and single windows. xdpw asks which one to share
   # with a menu on stdin; its built-in choice is already wmenu, run here with the
-  # same github_light colours as Super+p (home/river.nix). xdpw needs WAYLAND_DISPLAY
-  # in the systemd user environment: rill puts it there at startup (home/river.nix)
+  # same github_light colours as Super+p (home/river.nix). The portals are systemd
+  # user services that need a graphical session: river starts one (home/river.nix)
   xdg.portal = {
     wlr.enable = true;
     # river has no portals.conf of its own: wlr for every interface it implements
