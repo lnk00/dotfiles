@@ -1,13 +1,17 @@
 { pkgs, ... }:
 
 let
-  # rill's own default config (config.zon in its source) with two bindings added at
-  # the top of .keybindings: its defaults bind no key that starts a program. A config
-  # file replaces rill's built-in default list of keybindings, so it starts from the
-  # whole default file. `rill validate` fails the build if it doesn't parse
+  # rill's own default config (config.zon in its source) with two changes:
+  # - the focused stack is always centred (stock: never)
+  # - two bindings at the top of .keybindings: its defaults bind no key that starts
+  #   a program
+  # A config file replaces rill's built-in default list of keybindings, so it starts
+  # from the whole default file. `rill validate` fails the build if it doesn't parse
   rillConfig = pkgs.runCommand "rill-config.zon" { nativeBuildInputs = [ pkgs.rill ]; } ''
     cp ${pkgs.rill.src}/config.zon config.zon
     chmod u+w config.zon
+    substituteInPlace config.zon \
+      --replace-fail '.center_focused_stack = .never,' '.center_focused_stack = .always,'
     substituteInPlace config.zon --replace-fail '    .keybindings = .{' '    .keybindings = .{
             // added (home/river.nix): Super+Return opens alacritty, Super+p wmenu-run
             .{ .key = "Return", .modifiers = .{ .mod4 = true }, .action = .{ .spawn = .{ "alacritty" } } },
