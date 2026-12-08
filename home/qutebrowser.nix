@@ -3,9 +3,9 @@
 {
   home.packages = [ pkgs.qutebrowser ];
 
-  # qutebrowser's defaults, with Google as the start page and its own interface
-  # (not web pages) in the github_light palette of alacritty (home/alacritty.nix),
-  # as rill and wmenu
+  # qutebrowser's defaults, with Google as the start page and search engine and its
+  # own interface (not web pages) in the github_light palette of alacritty
+  # (home/alacritty.nix), as rill and wmenu
   xdg.configFile."qutebrowser/config.py".text = ''
     # keep settings changed with :set (autoconfig.yml), as without a config.py
     config.load_autoconfig()
@@ -14,6 +14,8 @@
     # (stock: start.duckduckgo.com for both)
     c.url.start_pages = ["https://www.google.com/"]
     c.url.default_page = "https://www.google.com/"
+    # Google for anything typed in :open that isn't an address (stock: DuckDuckGo)
+    c.url.searchengines = {"DEFAULT": "https://www.google.com/search?q={}"}
 
     # alacritty's github_light (alacritty-theme)
     bg = "#ffffff"          # background
