@@ -4,7 +4,7 @@
   imports = [
     ./shell.nix
     ./git.nix
-    ./xinit.nix
+    ./river.nix
   ];
 
   home.stateVersion = "26.05";

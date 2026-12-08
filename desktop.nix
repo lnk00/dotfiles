@@ -1,52 +1,40 @@
-{ pkgs, nwm, ... }:
+{ pkgs, ... }:
 
-# The desktop: nwm on X11, started with startx from tty1 (home/xinit.nix), with
-# dmenu, vis, qutebrowser, alacritty and yazi. All stock, no patches, no config files,
-# with two changes to nwm's default config.hpp: Super+Return opens alacritty, not
-# kitty, and windows have 12px gaps (stock 0, which leaves Super+a, toggle_gap,
-# with nothing to toggle)
-let
-  nwm' = nwm.packages.${pkgs.stdenv.hostPlatform.system}.default.overrideAttrs (old: {
-    postPatch = (old.postPatch or "") + ''
-      substituteInPlace src/default-config.hpp \
-        --replace-fail '"kitty"' '"alacritty"' \
-        --replace-fail 'GAP_SIZE            0' 'GAP_SIZE            12'
-    '';
-  });
-in
+# The desktop: river (Wayland) with rill as its window manager, started from tty1
+# (home/river.nix), plus alacritty, vis, nnn, gitu, qutebrowser and wmenu. All stock,
+# with one config file: rill's defaults bind no key that starts a program, so
+# home/river.nix adds Super+Return (alacritty) and Super+p (wmenu-run) to rill's own
+# default config
 {
-  services.xserver = {
-    enable = true;
-    videoDrivers = [ "modesetting" ];
-    # card1, the AMD iGPU (10:00.0), is the boot VGA device, but the monitor hangs
-    # off the 4060 Ti (01:00.0)
-    deviceSection = ''
-      BusID "PCI:1:0:0"
-    '';
-    # no display manager: getty, then startx (home/xinit.nix)
-    displayManager.startx.enable = true;
-  };
+  # rill isn't in nixpkgs
+  nixpkgs.overlays = [ (final: prev: { rill = final.callPackage ./pkgs/rill.nix { }; }) ];
 
-  # the Magic Trackpad scrolls half as fast as libinput's default (15); tapping is
-  # already off by default
-  services.libinput.touchpad.additionalOptions = ''
-    Option "ScrollPixelDistance" "30"
+  # nouveau keeps the atomic KMS ioctl to itself unless told otherwise; the Wayland
+  # compositor that ran on this GPU before (Jay, on main) needed it
+  boot.kernelParams = [ "nouveau.atomic=1" ];
+
+  # The monitor hangs off the 4060 Ti (01:00.0), but the AMD iGPU (10:00.0) is the
+  # boot VGA device, which wlroots would render on. home/river.nix points
+  # WLR_DRM_DEVICES at the 4060 Ti; that variable is a colon-separated list, so the
+  # card gets a name without by-path's colons (drm_minor: the card, not its connectors)
+  services.udev.extraRules = ''
+    SUBSYSTEM=="drm", KERNEL=="card[0-9]*", ENV{DEVTYPE}=="drm_minor", KERNELS=="0000:01:00.0", SYMLINK+="dri/nvidia-card"
   '';
 
   environment.systemPackages = with pkgs; [
-    nwm'
-    dmenu
-    vis
-    qutebrowser
+    river
+    rill
     alacritty
-    # nixpkgs' yazi carries its preview and search helpers (ffmpeg, poppler, fd,
-    # ripgrep, fzf, zoxide, chafa...) on its own PATH
-    yazi
+    vis
+    nnn
+    gitu
+    qutebrowser
+    wmenu
     # vis's filetype plugin runs `file --mime-type` on files it can't place by name;
     # without it the shell's error lands on top of vis's screen
     file
-    # vis's + and * registers (the X clipboard and selection) go through it
-    xclip
+    # vis's + and * registers (the Wayland clipboard and selection) go through it
+    wl-clipboard
   ];
   environment.variables.EDITOR = "vis";
 }
