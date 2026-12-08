@@ -48,6 +48,11 @@ in
   programs.dconf.enable = true;
 
   fonts.enableDefaultPackages = true;
+  # Geist Mono is fontconfig's monospace: alacritty, wmenu and qutebrowser's own
+  # bars all ask for "monospace" by default, so none of them needs a font setting.
+  # sans-serif and serif stay DejaVu
+  fonts.packages = [ pkgs.geist-font ];
+  fonts.fontconfig.defaultFonts.monospace = [ "Geist Mono" ];
 
   security.rtkit.enable = true;
   services.pipewire = {
