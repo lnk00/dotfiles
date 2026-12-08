@@ -13,6 +13,8 @@ let
   #   blue #0366d6, unfocused border bright white #d1d5da (stock: green, grey), and
   #   swaybg filling the background with its #ffffff at startup (rill and river
   #   draw no background)
+  # - at startup, WAYLAND_DISPLAY into the systemd user environment, for the
+  #   screen-sharing portal (desktop.nix); river leaves it to the session
   # A config file replaces rill's built-in default list of keybindings, so it starts
   # from the whole default file. `rill validate` fails the build if it doesn't parse
   rillConfig = pkgs.runCommand "rill-config.zon" { nativeBuildInputs = [ pkgs.rill ]; } ''
@@ -35,7 +37,9 @@ let
       --replace-fail '.unfocused_color = .{ .r = 160, .g = 160, .b = 160, .a = 1.0 },' \
         '.unfocused_color = .{ .r = 209, .g = 213, .b = 218, .a = 1.0 },' \
       --replace-fail '        // .{ "command", "to", "run" },' \
-        '        .{ "${pkgs.swaybg}/bin/swaybg", "-c", "#ffffff" },'
+        '        .{ "${pkgs.swaybg}/bin/swaybg", "-c", "#ffffff" },
+            // screen sharing: the portal (desktop.nix) needs WAYLAND_DISPLAY
+            .{ "${pkgs.dbus}/bin/dbus-update-activation-environment", "--systemd", "WAYLAND_DISPLAY" },'
     substituteInPlace config.zon --replace-fail '    .keybindings = .{' '    .keybindings = .{
             // added (home/river.nix): Super+Return opens alacritty, Super+p wmenu-run
             .{ .key = "Return", .modifiers = .{ .mod4 = true }, .action = .{ .spawn = .{ "alacritty" } } },

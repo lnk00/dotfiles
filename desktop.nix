@@ -53,4 +53,22 @@
     wl-clipboard
   ];
   environment.variables.EDITOR = "vis";
+
+  # Screen sharing (Google Meet in qutebrowser): the page asks xdg-desktop-portal,
+  # which hands it to xdg-desktop-portal-wlr (xdpw); river has the wlroots capture
+  # protocols, for whole outputs and single windows. xdpw asks which one to share
+  # with a menu on stdin; its built-in choice is already wmenu, run here with the
+  # same github_light colours as Super+p (home/river.nix). xdpw needs WAYLAND_DISPLAY
+  # in the systemd user environment: rill puts it there at startup (home/river.nix)
+  xdg.portal = {
+    wlr.enable = true;
+    # river has no portals.conf of its own: wlr for every interface it implements
+    # (ScreenCast, Screenshot)
+    config.common.default = "wlr";
+    wlr.settings.screencast = {
+      chooser_type = "dmenu";
+      # the wmenu command built into xdpw, plus the colours
+      chooser_cmd = "${pkgs.wmenu}/bin/wmenu -p 'Select a source to share:' -l 10 -N ffffff -n 24292f -M 0366d6 -m ffffff -S 0366d6 -s ffffff";
+    };
+  };
 }
