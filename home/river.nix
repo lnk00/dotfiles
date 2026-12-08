@@ -5,7 +5,8 @@ let
   # - the focused stack is always centred (stock: never)
   # - Super+j/k focus the next/previous stack and Super+h/l make it narrower/wider
   #   by rill's own Super+-/= step (stock: focus the adjacent output, and there is
-  #   one)
+  #   one); Super+Shift+j/k move the stack to the next/previous position (stock:
+  #   move it to the adjacent output)
   # - two bindings at the top of .keybindings: its defaults bind no key that starts
   #   a program
   # A config file replaces rill's built-in default list of keybindings, so it starts
@@ -20,7 +21,11 @@ let
       --replace-fail '.action = .{ .focus_output = .left },' '.action = .{ .adjust_stack_proportion = -0.1 },' \
       --replace-fail '.action = .{ .focus_output = .right },' '.action = .{ .adjust_stack_proportion = 0.1 },' \
       --replace-fail '.action = .{ .focus_output = .up },' '.action = .{ .focus = .left },' \
-      --replace-fail '.action = .{ .focus_output = .down },' '.action = .{ .focus = .right },'
+      --replace-fail '.action = .{ .focus_output = .down },' '.action = .{ .focus = .right },' \
+      --replace-fail '        // Move the focused stack to output in the given direction' \
+        '        // Move the focused stack to output in the given direction; changed (home/river.nix): Shift+j/k move it to the next/previous position' \
+      --replace-fail '.action = .{ .move_stack_to_output = .up },' '.action = .{ .move_stack = .left },' \
+      --replace-fail '.action = .{ .move_stack_to_output = .down },' '.action = .{ .move_stack = .right },'
     substituteInPlace config.zon --replace-fail '    .keybindings = .{' '    .keybindings = .{
             // added (home/river.nix): Super+Return opens alacritty, Super+p wmenu-run
             .{ .key = "Return", .modifiers = .{ .mod4 = true }, .action = .{ .spawn = .{ "alacritty" } } },
