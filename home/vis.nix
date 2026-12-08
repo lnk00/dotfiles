@@ -11,13 +11,17 @@
   ];
   home.sessionVariables.EDITOR = "vis";
 
-  # vis's stock visrc.lua (share/vis/visrc.lua) with a few options set; the theme
-  # stays vis's default
+  # GitHub Light syntax colours, to match alacritty's github_light; vis's stock
+  # theme uses the 8 terminal colours + bold, unreadable yellow on white
+  xdg.configFile."vis/themes/github.lua".source = ./vis-github.lua;
+
+  # vis's stock visrc.lua (share/vis/visrc.lua) with a few options set
   xdg.configFile."vis/visrc.lua".text = ''
     -- load standard vis module, providing parts of the Lua API
     require('vis')
 
     vis.events.subscribe(vis.events.INIT, function()
+    	vis:command('set theme github')
     	vis:command('set autoindent on')
     	vis:command('set ignorecase on')
     end)
