@@ -1,8 +1,11 @@
 { pkgs, ... }:
 
 let
-  # rill's own default config (config.zon in its source) with two changes:
+  # rill's own default config (config.zon in its source) with these changes:
   # - the focused stack is always centred (stock: never)
+  # - Super+j/k focus the next/previous stack and Super+h/l make it narrower/wider
+  #   by rill's own Super+-/= step (stock: focus the adjacent output, and there is
+  #   one)
   # - two bindings at the top of .keybindings: its defaults bind no key that starts
   #   a program
   # A config file replaces rill's built-in default list of keybindings, so it starts
@@ -11,7 +14,13 @@ let
     cp ${pkgs.rill.src}/config.zon config.zon
     chmod u+w config.zon
     substituteInPlace config.zon \
-      --replace-fail '.center_focused_stack = .never,' '.center_focused_stack = .always,'
+      --replace-fail '.center_focused_stack = .never,' '.center_focused_stack = .always,' \
+      --replace-fail '        // Focus output in the given direction' \
+        '        // changed (home/river.nix): j/k focus the next/previous stack, h/l resize it (stock: focus output)' \
+      --replace-fail '.action = .{ .focus_output = .left },' '.action = .{ .adjust_stack_proportion = -0.1 },' \
+      --replace-fail '.action = .{ .focus_output = .right },' '.action = .{ .adjust_stack_proportion = 0.1 },' \
+      --replace-fail '.action = .{ .focus_output = .up },' '.action = .{ .focus = .left },' \
+      --replace-fail '.action = .{ .focus_output = .down },' '.action = .{ .focus = .right },'
     substituteInPlace config.zon --replace-fail '    .keybindings = .{' '    .keybindings = .{
             // added (home/river.nix): Super+Return opens alacritty, Super+p wmenu-run
             .{ .key = "Return", .modifiers = .{ .mod4 = true }, .action = .{ .spawn = .{ "alacritty" } } },
