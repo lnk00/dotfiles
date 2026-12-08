@@ -6,6 +6,7 @@
     ./git.nix
     ./river.nix
     ./alacritty.nix
+    ./vis.nix
   ];
 
   home.stateVersion = "26.05";
