@@ -52,7 +52,7 @@ let
   '';
 
   # river's init command (-c), run with WAYLAND_DISPLAY set: start the systemd
-  # graphical session, then rill. The screen-sharing portal (desktop.nix) is a
+  # graphical session, then rill. The screen-sharing portal (configuration.nix) is a
   # systemd user service that runs only in a graphical session
   # (Requisite=graphical-session.target) and needs the Wayland socket; started from
   # a tty, river gives it neither. Stop first, so a new river restarts the portal
@@ -65,11 +65,15 @@ let
   '';
 in
 {
+  # river with the key-repeat patch, and rill (both from the overlay in
+  # configuration.nix); wmenu for wmenu-run on Super+p
+  home.packages = with pkgs; [ river rill wmenu ];
+
   # log in on tty1 and river starts, with rill as its window manager; any other tty
   # stays a plain console, to fix things from if river won't come up
   programs.bash.profileExtra = ''
     if [ -z "$WAYLAND_DISPLAY" ] && [ "$(tty)" = /dev/tty1 ]; then
-      # render on the 4060 Ti, which drives the monitor (desktop.nix)
+      # render on the 4060 Ti, which drives the monitor (configuration.nix)
       export WLR_DRM_DEVICES=/dev/dri/nvidia-card
       exec river -c ${riverInit}
     fi

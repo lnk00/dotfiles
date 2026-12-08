@@ -24,7 +24,8 @@ let
   };
 in
 {
-  home.packages = [ dev ];
+  # nnn and gitu for the f and g aliases below
+  home.packages = [ dev pkgs.nnn pkgs.gitu ];
 
   programs.bash = {
     enable = true;

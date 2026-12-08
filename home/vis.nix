@@ -1,6 +1,16 @@
-{ ... }:
+{ pkgs, ... }:
 
 {
+  home.packages = with pkgs; [
+    vis
+    # vis's filetype plugin runs `file --mime-type` on files it can't place by name;
+    # without it the shell's error lands on top of vis's screen
+    file
+    # vis's + and * registers (the Wayland clipboard and selection) go through it
+    wl-clipboard
+  ];
+  home.sessionVariables.EDITOR = "vis";
+
   # vis's stock visrc.lua (share/vis/visrc.lua) with a few options set; the theme
   # stays vis's default
   xdg.configFile."vis/visrc.lua".text = ''

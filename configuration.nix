@@ -11,13 +11,16 @@ in
 {
   imports = [
     ./hardware-configuration.nix
-    ./desktop.nix
   ];
 
   boot.loader.systemd-boot.enable = true;
   boot.loader.systemd-boot.configurationLimit = 10;
   boot.loader.efi.canTouchEfiVariables = true;
   boot.loader.efi.efiSysMountPoint = "/boot/efi";
+
+  # nouveau keeps the atomic KMS ioctl to itself unless told otherwise; the Wayland
+  # compositor that ran on this GPU before (Jay) needed it
+  boot.kernelParams = [ "nouveau.atomic=1" ];
 
   hardware.enableRedistributableFirmware = true;
   hardware.graphics.enable = true;
@@ -68,11 +71,34 @@ in
     settings.General.Experimental = true;
   };
 
-  # onboard MediaTek BT (0e8d:0616) keeps logging "ACL packet for unknown connection handle";
-  # deauthorize it so the UGREEN dongle is the only controller
+  # 1. onboard MediaTek BT (0e8d:0616) keeps logging "ACL packet for unknown connection
+  #    handle"; deauthorize it so the UGREEN dongle is the only controller
+  # 2. the monitor hangs off the 4060 Ti (01:00.0), but the AMD iGPU (10:00.0) is the
+  #    boot VGA device, which wlroots would render on. home/river.nix points
+  #    WLR_DRM_DEVICES at the 4060 Ti; that variable is a colon-separated list, so the
+  #    card gets a name without by-path's colons (drm_minor: the card, not its connectors)
   services.udev.extraRules = ''
     SUBSYSTEM=="usb", ATTR{idVendor}=="0e8d", ATTR{idProduct}=="0616", ATTR{authorized}="0"
+    SUBSYSTEM=="drm", KERNEL=="card[0-9]*", ENV{DEVTYPE}=="drm_minor", KERNELS=="0000:01:00.0", SYMLINK+="dri/nvidia-card"
   '';
+
+  # Screen sharing (Google Meet in qutebrowser): the page asks xdg-desktop-portal,
+  # which hands it to xdg-desktop-portal-wlr (xdpw); river has the wlroots capture
+  # protocols, for whole outputs and single windows. xdpw asks which one to share
+  # with a menu on stdin; its built-in choice is already wmenu, run here with the
+  # same github_light colours as Super+p (home/river.nix). The portals are systemd
+  # user services that need a graphical session: river starts one (home/river.nix)
+  xdg.portal = {
+    wlr.enable = true;
+    # river has no portals.conf of its own: wlr for every interface it implements
+    # (ScreenCast, Screenshot)
+    config.common.default = "wlr";
+    wlr.settings.screencast = {
+      chooser_type = "dmenu";
+      # the wmenu command built into xdpw, plus the colours
+      chooser_cmd = "${pkgs.wmenu}/bin/wmenu -p 'Select a source to share:' -l 10 -N ffffff -n 24292f -M 0366d6 -m ffffff -S 0366d6 -s ffffff";
+    };
+  };
 
   programs.gnupg.agent = {
     enable = true;
@@ -81,6 +107,28 @@ in
 
   # its udev rule hands the Keebart 3w6's hidraw nodes (serial vial:f64c2b3c) to the seat user
   services.udev.packages = [ vial ];
+
+  # The desktop is river (Wayland) with rill as its window manager, started from tty1;
+  # it and its programs are installed and configured in home/, one file a program.
+  # These two packages change here: home-manager uses this pkgs (useGlobalPkgs)
+  nixpkgs.overlays = [
+    (final: prev: {
+      # rill isn't in nixpkgs
+      rill = final.callPackage ./pkgs/rill.nix { };
+
+      # key repeat after 200 ms, 75 a second, as on the other setups (river's
+      # default: 400 ms, 40 a second). river takes it only from a client through
+      # river-input-management-v1, which rill doesn't use, so its built-in default
+      # changes instead
+      river = prev.river.overrideAttrs (old: {
+        postPatch = (old.postPatch or "") + ''
+          substituteInPlace river/Keyboard.zig \
+            --replace-fail 'repeat_rate: u31 = 40,' 'repeat_rate: u31 = 75,' \
+            --replace-fail 'repeat_delay: u31 = 400,' 'repeat_delay: u31 = 200,'
+        '';
+      });
+    })
+  ];
 
   nixpkgs.config.allowUnfreePredicate = pkg: builtins.elem (lib.getName pkg) [ "claude-code" ];
   environment.systemPackages = with pkgs; [

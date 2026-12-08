@@ -1,6 +1,8 @@
-{ ... }:
+{ pkgs, ... }:
 
 {
+  home.packages = [ pkgs.qutebrowser ];
+
   # qutebrowser's defaults, with Google as the start page and its own interface
   # (not web pages) in the github_light palette of alacritty (home/alacritty.nix),
   # as rill and wmenu
