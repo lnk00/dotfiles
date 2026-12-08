@@ -15,10 +15,19 @@
   # theme uses the 8 terminal colours + bold, unreadable yellow on white
   xdg.configFile."vis/themes/github.lua".source = ./vis-github.lua;
 
+  # ~/.config/vis/lexers comes before vis's own: its zig.lua predates Zig 0.11
+  # (old builtin names, no u3/i7 types or \\ strings) and it has no Odin lexer
+  xdg.configFile."vis/lexers/zig.lua".source = ./vis-zig.lua;
+  xdg.configFile."vis/lexers/odin.lua".source = ./vis-odin.lua;
+
   # vis's stock visrc.lua (share/vis/visrc.lua) with a few options set
   xdg.configFile."vis/visrc.lua".text = ''
     -- load standard vis module, providing parts of the Lua API
     require('vis')
+
+    -- extensions vis does not map to a lexer (.zon is Zig syntax)
+    vis.ftdetect.extensions.odin = 'odin'
+    vis.ftdetect.extensions.zon = 'zig'
 
     vis.events.subscribe(vis.events.INIT, function()
     	vis:command('set theme github')
