@@ -1,5 +1,9 @@
-{ ... }:
+{ pkgs, ... }:
 
+let
+  # git's own contrib script: highlights the changed words inside each line
+  diffHighlight = "${pkgs.git}/share/git/contrib/diff-highlight/diff-highlight";
+in
 {
   programs.git = {
     enable = true;
@@ -13,6 +17,10 @@
       init.defaultBranch = "main";
       tag.gpgSign = true;
       gpg.program = "gpg";
+      core.pager = "${diffHighlight} | less";
+      interactive.diffFilter = diffHighlight;
+      diff.colorMoved = "default";
+      diff.algorithm = "histogram";
     };
   };
 
