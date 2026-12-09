@@ -24,8 +24,8 @@ let
   };
 in
 {
-  # nnn and gitu for the f and g aliases below
-  home.packages = [ dev pkgs.nnn pkgs.gitu ];
+  # nnn, gitu and bat for the f, g and cat aliases below
+  home.packages = [ dev pkgs.nnn pkgs.gitu pkgs.bat ];
 
   programs.bash = {
     enable = true;
@@ -49,5 +49,7 @@ in
     # git diff, through diff-highlight (core.pager in git.nix). Outside a repo
     # `diff a b` still compares two files (git diff --no-index); \diff is coreutils
     shellAliases.diff = "git diff";
+    # piped or redirected, bat prints plain text like cat; \cat is coreutils
+    shellAliases.cat = "bat";
   };
 }
