@@ -17,6 +17,11 @@
     # Google for anything typed in :open that isn't an address (stock: DuckDuckGo)
     c.url.searchengines = {"DEFAULT": "https://www.google.com/search?q={}"}
 
+    # no ad/host blocking on local dev servers (a pattern without a port
+    # matches every port)
+    for host in ["localhost", "127.0.0.1"]:
+        config.set("content.blocking.enabled", False, f"*://{host}/*")
+
     # alacritty's github_light (alacritty-theme)
     bg = "#ffffff"          # background
     fg = "#24292f"          # foreground
