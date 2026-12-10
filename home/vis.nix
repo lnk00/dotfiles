@@ -8,6 +8,9 @@
     file
     # vis's + and * registers (the Wayland clipboard and selection) go through it
     wl-clipboard
+    # Space e's picker (home/vis-keys.lua); its rg and git come from default.nix
+    # and git.nix
+    fzy
   ];
   home.sessionVariables.EDITOR = "vis";
 
@@ -23,11 +26,18 @@
   # Space f/t and :api: API discovery with the api script (home/api.nix)
   xdg.configFile."vis/api.lua".source = ./vis-api.lua;
 
+  # Space w/q/x (:w, :q, :wq) and Space e (a project file with fzy)
+  xdg.configFile."vis/keys.lua".source = ./vis-keys.lua;
+
+  # shell and :e/:open quoting, for api.lua and keys.lua
+  xdg.configFile."vis/quote.lua".source = ./vis-quote.lua;
+
   # vis's stock visrc.lua (share/vis/visrc.lua) with a few options set
   xdg.configFile."vis/visrc.lua".text = ''
     -- load standard vis module, providing parts of the Lua API
     require('vis')
     require('api')
+    require('keys')
 
     -- extensions vis does not map to a lexer (.zon is Zig syntax)
     vis.ftdetect.extensions.odin = 'odin'

@@ -1,9 +1,7 @@
 -- Space f/t and :api, for the api script (home/api.nix): pick a proc,
 -- function or type with fzy, then read it in a new window. :q comes back
 
-local function quote(s)
-	return "'" .. s:gsub("'", "'\\''") .. "'"
-end
+local quote = require('quote')
 
 -- the current file: api lists it, its package, its project, then the standard
 -- library (core:/base:/vendor: for Odin, std: for Go and Zig). No file (a new
@@ -11,7 +9,7 @@ end
 local function here()
 	local file = vis.win and vis.win.file
 	if file and file.path then
-		return quote(file.path)
+		return quote.shell(file.path)
 	end
 	return ""
 end
@@ -28,7 +26,7 @@ local function api(args)
 		return
 	end
 	local path, line = out:match("^(.*):(%d+)\n?$")
-	if not path or not vis:command("open " .. path) then
+	if not path or not vis:command("open " .. quote.path(path)) then
 		return
 	end
 	vis.win.selection:to(tonumber(line), 1)
@@ -43,7 +41,7 @@ vis:map(vis.modes.NORMAL, " t", function() api("-t " .. here()) end, "api: types
 vis:command_register("api", function(argv)
 	local args = {}
 	for _, arg in ipairs(argv) do
-		table.insert(args, quote(arg))
+		table.insert(args, quote.shell(arg))
 	end
 	if #argv == 0 or argv[#argv]:sub(1, 1) == "-" then
 		table.insert(args, here())
