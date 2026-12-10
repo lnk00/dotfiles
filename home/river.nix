@@ -7,7 +7,7 @@ let
   #   by rill's own Super+-/= step (stock: focus the adjacent output, and there is
   #   one); Super+Shift+j/k move the stack to the next/previous position (stock:
   #   move it to the adjacent output)
-  # - six bindings at the top of .keybindings: its defaults bind no key that starts
+  # - eight bindings at the top of .keybindings: its defaults bind no key that starts
   #   a program
   # - the colours of alacritty's github_light (home/alacritty.nix): focused border
   #   blue #0366d6, unfocused border bright white #d1d5da (stock: green, grey), and
@@ -49,6 +49,9 @@ let
             // Super+s: screenshot of the whole screen, Super+Shift+s: of a region (home/screenshot.nix)
             .{ .key = "s", .modifiers = .{ .mod4 = true }, .action = .{ .spawn = .{ "screenshot", "full" } } },
             .{ .key = "s", .modifiers = .{ .mod4 = true, .shift = true }, .action = .{ .spawn = .{ "screenshot", "region" } } },
+            // Super+Ctrl+s: record the whole screen, Super+Ctrl+Shift+s: a region; either key again stops (home/record.nix)
+            .{ .key = "s", .modifiers = .{ .mod4 = true, .ctrl = true }, .action = .{ .spawn = .{ "record", "full" } } },
+            .{ .key = "s", .modifiers = .{ .mod4 = true, .ctrl = true, .shift = true }, .action = .{ .spawn = .{ "record", "region" } } },
     '
     rill validate config.zon
     cp config.zon "$out"

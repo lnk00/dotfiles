@@ -12,6 +12,7 @@
     ./menus.nix
     ./passwords.nix
     ./screenshot.nix
+    ./record.nix
   ];
 
   home.stateVersion = "26.05";
