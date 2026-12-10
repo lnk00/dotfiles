@@ -1,4 +1,4 @@
--- quoting for api.lua (Space f/t) and keys.lua (Space e)
+-- quoting for api.lua (Space f/t) and keys.lua (Space e/g)
 local M = {}
 
 -- a word for sh

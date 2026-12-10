@@ -8,7 +8,7 @@
     file
     # vis's + and * registers (the Wayland clipboard and selection) go through it
     wl-clipboard
-    # Space e's picker (home/vis-keys.lua); its rg and git come from default.nix
+    # Space e and Space g pickers (home/vis-keys.lua); their rg and git come from default.nix
     # and git.nix
     fzy
   ];
@@ -26,7 +26,8 @@
   # Space f/t and :api: API discovery with the api script (home/api.nix)
   xdg.configFile."vis/api.lua".source = ./vis-api.lua;
 
-  # Space w/q/x (:w, :q, :wq) and Space e (a project file with fzy)
+  # Space w/q/x (:w, :q, :wq), Space e (a project file with fzy) and Space g /
+  # :grep (search the project with rg, pick a match with fzy)
   xdg.configFile."vis/keys.lua".source = ./vis-keys.lua;
 
   # shell and :e/:open quoting, for api.lua and keys.lua
