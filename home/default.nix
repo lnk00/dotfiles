@@ -7,9 +7,11 @@
     ./river.nix
     ./alacritty.nix
     ./vis.nix
+    ./api.nix
     ./qutebrowser.nix
     ./menus.nix
     ./passwords.nix
+    ./screenshot.nix
   ];
 
   home.stateVersion = "26.05";

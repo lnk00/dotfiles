@@ -20,10 +20,14 @@
   xdg.configFile."vis/lexers/zig.lua".source = ./vis-zig.lua;
   xdg.configFile."vis/lexers/odin.lua".source = ./vis-odin.lua;
 
+  # Space f/t and :api: API discovery with the api script (home/api.nix)
+  xdg.configFile."vis/api.lua".source = ./vis-api.lua;
+
   # vis's stock visrc.lua (share/vis/visrc.lua) with a few options set
   xdg.configFile."vis/visrc.lua".text = ''
     -- load standard vis module, providing parts of the Lua API
     require('vis')
+    require('api')
 
     -- extensions vis does not map to a lexer (.zon is Zig syntax)
     vis.ftdetect.extensions.odin = 'odin'
