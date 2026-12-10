@@ -24,4 +24,7 @@
 
   xdg.mimeApps.enable = true;
   xdg.mimeApps.defaultApplications."x-scheme-handler/claude-cli" = "claude-code-url-handler.desktop";
+  # screen recordings (home/record.nix) open in qutebrowser from nnn / xdg-open:
+  # its QtWebEngine plays h264, and it is the only video player here
+  xdg.mimeApps.defaultApplications."video/mp4" = "org.qutebrowser.qutebrowser.desktop";
 }
