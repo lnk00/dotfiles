@@ -13,6 +13,7 @@
     ./passwords.nix
     ./screenshot.nix
     ./record.nix
+    ./mako.nix
   ];
 
   home.stateVersion = "26.05";

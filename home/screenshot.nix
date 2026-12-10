@@ -5,7 +5,7 @@ let
   # rill runs it on Super+s (full screen) and Super+Shift+s (region) (home/river.nix)
   screenshot = pkgs.writeShellApplication {
     name = "screenshot";
-    runtimeInputs = with pkgs; [ grim slurp wl-clipboard coreutils ];
+    runtimeInputs = with pkgs; [ grim slurp wl-clipboard coreutils libnotify ];
     text = ''
       dir="$HOME/Pictures/Screenshots"
       mkdir -p "$dir"
@@ -26,6 +26,8 @@ let
       esac
 
       wl-copy --type image/png < "$file"
+      # the shot itself is the icon, so mako (home/mako.nix) shows a thumbnail
+      notify-send -a screenshot -i "$file" "Screenshot" "Saved and copied"
     '';
   };
 in
