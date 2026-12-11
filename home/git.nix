@@ -21,8 +21,32 @@ in
       interactive.diffFilter = diffHighlight;
       diff.colorMoved = "default";
       diff.algorithm = "histogram";
+      # the first push of a new branch sets origin/<branch> as its upstream:
+      # no more push --set-upstream origin <branch>
+      push.autoSetupRemote = true;
     };
   };
+
+  # the git commands of ~/.bash_history used 10 times or more (2026-12-11)
+  programs.bash.shellAliases = {
+    gs = "git status";
+    gp = "git push";
+    gl = "git pull";
+    glm = "git pull origin main"; # main into the current branch
+    gco = "git checkout";
+    gcm = "git checkout main";
+    gcb = "git switch -c"; # a new branch
+    gc = "git commit -m";
+  };
+  # git's completion for those that take a branch. bash-completion loads it on
+  # the first `git <Tab>`; __git_complete needs it now
+  programs.bash.initExtra = ''
+    . ${pkgs.git}/share/bash-completion/completions/git
+    __git_complete gp _git_push
+    __git_complete gl _git_pull
+    __git_complete gco _git_checkout
+    __git_complete gcb _git_switch
+  '';
 
   programs.gh = {
     enable = true;
