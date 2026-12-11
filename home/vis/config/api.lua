@@ -1,7 +1,7 @@
 -- Space f/t and :api, for the api script (home/api.nix): pick a proc,
 -- function or type with fzy, then read it in a new window. :q comes back
 
-local quote = require('quote')
+local util = require('util')
 
 -- the current file: api lists it, its package, its project, then the standard
 -- library (core:/base:/vendor: for Odin, std: for Go and Zig). No file (a new
@@ -9,29 +9,21 @@ local quote = require('quote')
 local function here()
 	local file = vis.win and vis.win.file
 	if file and file.path then
-		return quote.shell(file.path)
+		return util.shell(file.path)
 	end
 	return ""
 end
 
 local function api(args)
-	-- fullscreen: vis gives the terminal to fzy, which draws on /dev/tty;
-	-- stdout and stderr still come back here
-	local status, out, err = vis:pipe("api " .. args, true)
-	if status ~= 0 or not out then
-		-- Escape in fzy exits 1 with no message
-		if err and err ~= "" then
-			vis:info((err:gsub("\n+$", "")))
-		end
+	local out = util.run("api " .. args)
+	if not out then
 		return
 	end
-	local path, line = out:match("^(.*):(%d+)\n?$")
-	if not path or not vis:command("open " .. quote.path(path)) then
-		return
+	local path, line = out:match("^(.*):(%d+)$")
+	if path then
+		-- the match at the top of the window, its body below
+		util.open(path, line, nil, "zt")
 	end
-	vis.win.selection:to(tonumber(line), 1)
-	-- the match at the top of the window, its body below
-	vis:feedkeys("zt")
 end
 
 vis:map(vis.modes.NORMAL, " f", function() api("-f " .. here()) end, "api: procs and functions: file, package, project, std")
@@ -41,7 +33,7 @@ vis:map(vis.modes.NORMAL, " t", function() api("-t " .. here()) end, "api: types
 vis:command_register("api", function(argv)
 	local args = {}
 	for _, arg in ipairs(argv) do
-		table.insert(args, quote.shell(arg))
+		table.insert(args, util.shell(arg))
 	end
 	if #argv == 0 or argv[#argv]:sub(1, 1) == "-" then
 		table.insert(args, here())

@@ -6,7 +6,7 @@
     ./git.nix
     ./river.nix
     ./alacritty.nix
-    ./vis.nix
+    ./vis
     ./api.nix
     ./qutebrowser.nix
     ./menus.nix
