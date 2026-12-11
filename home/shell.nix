@@ -24,8 +24,8 @@ let
   };
 in
 {
-  # nnn, gitu and bat for the f, g and cat aliases below
-  home.packages = [ dev pkgs.nnn pkgs.gitu pkgs.bat ];
+  # nnn and bat for the f and cat aliases below
+  home.packages = [ dev pkgs.nnn pkgs.bat ];
 
   programs.bash = {
     enable = true;
@@ -45,7 +45,6 @@ in
     shellAliases.now = "date '+%A %-d %B %Y, %H:%M'";
     shellAliases.e = "vis";
     shellAliases.f = "nnn";
-    shellAliases.g = "gitu";
     # git diff, through diff-highlight (core.pager in git.nix). Outside a repo
     # `diff a b` still compares two files (git diff --no-index); \diff is coreutils
     shellAliases.diff = "git diff";
