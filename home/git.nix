@@ -37,8 +37,11 @@ in
     gcm = "git checkout main";
     gcb = "git switch -c"; # a new branch
     gc = "git commit -m";
+    # staging, since gitu is gone: hunk by hunk, or all of the current directory
+    ga = "git add -p";
+    gaa = "git add .";
   };
-  # git's completion for those that take a branch. bash-completion loads it on
+  # git's completion for those that take a branch or a file. bash-completion loads it on
   # the first `git <Tab>`; __git_complete needs it now
   programs.bash.initExtra = ''
     . ${pkgs.git}/share/bash-completion/completions/git
@@ -46,6 +49,7 @@ in
     __git_complete gl _git_pull
     __git_complete gco _git_checkout
     __git_complete gcb _git_switch
+    __git_complete ga _git_add
   '';
 
   programs.gh = {
