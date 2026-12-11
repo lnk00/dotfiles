@@ -1,6 +1,6 @@
 # api: list procedures, functions or types with ripgrep, pick one with fzy,
 # then open it. In a terminal it runs vis on that line; in a pipe (vis's
-# Space f/t and :api, home/vis/config/api.lua) it prints FILE:LINE.
+# Space f/t, home/vis/config/visrc.lua) it prints FILE:LINE.
 # The idea comes from James Orcales' "I stopped using LSPs" (YouTube, 18:28):
 # preset regexes per language instead of LSP completion for API discovery.
 

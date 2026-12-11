@@ -8,11 +8,12 @@
     file
     # vis's + and * registers (the Wayland clipboard and selection) go through it
     wl-clipboard
-    # Space e and Space g pickers (config/project.lua); their rg and git come from
-    # home/default.nix and home/git.nix
-    fzy
+    # Space e and Space g (config/visrc.lua) list with rg, from home/default.nix,
+    # and pick with vis's own vis-menu
   ];
   home.sessionVariables.EDITOR = "vis";
+  # vis-open's menu (Space e, :e *.c) one file a line, 20 high, not all side by side
+  home.sessionVariables.VIS_OPEN_LINES = "20";
 
   # ~/.config/vis is config/, file for file. Its lexers/ comes before vis's own
   xdg.configFile."vis" = {
