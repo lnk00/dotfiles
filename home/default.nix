@@ -20,6 +20,7 @@
 
   home.packages = with pkgs; [
     ripgrep
+    pfetch
   ];
 
   xdg.mimeApps.enable = true;
