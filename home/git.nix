@@ -1,9 +1,5 @@
 { pkgs, ... }:
 
-let
-  # git's own contrib script: highlights the changed words inside each line
-  diffHighlight = "${pkgs.git}/share/git/contrib/diff-highlight/diff-highlight";
-in
 {
   programs.git = {
     enable = true;
@@ -17,8 +13,6 @@ in
       init.defaultBranch = "main";
       tag.gpgSign = true;
       gpg.program = "gpg";
-      core.pager = "${diffHighlight} | less";
-      interactive.diffFilter = diffHighlight;
       diff.colorMoved = "default";
       diff.algorithm = "histogram";
       # the first push of a new branch sets origin/<branch> as its upstream:
@@ -28,6 +22,17 @@ in
     # `claude -w <name>` makes its worktrees in <repo>/.claude/worktrees/: not
     # something to commit, in any repo
     ignores = [ ".claude/worktrees/" ];
+  };
+
+  # delta pages git's diffs (diff, log -p, show, blame, add -p): syntax colours,
+  # line numbers, and in less n/N jump to the next/previous file
+  programs.delta = {
+    enable = true;
+    enableGitIntegration = true;
+    options = {
+      navigate = true;
+      line-numbers = true;
+    };
   };
 
   # the git commands of ~/.bash_history used 10 times or more (2026-12-11)
