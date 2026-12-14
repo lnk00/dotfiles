@@ -52,6 +52,8 @@ let
             // Super+Ctrl+s: record the whole screen, Super+Ctrl+Shift+s: a region; either key again stops (home/record.nix)
             .{ .key = "s", .modifiers = .{ .mod4 = true, .ctrl = true }, .action = .{ .spawn = .{ "record", "full" } } },
             .{ .key = "s", .modifiers = .{ .mod4 = true, .ctrl = true, .shift = true }, .action = .{ .spawn = .{ "record", "region" } } },
+            // Super+m: keyboard mouse (warpd normal mode, stock keys); Super+m again or Esc leaves
+            .{ .key = "m", .modifiers = .{ .mod4 = true }, .action = .{ .spawn = .{ "sh", "-c", "pkill -x warpd || exec warpd --normal" } } },
     '
     rill validate config.zon
     cp config.zon "$out"

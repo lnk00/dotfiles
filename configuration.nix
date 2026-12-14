@@ -127,6 +127,22 @@ in
             --replace-fail 'repeat_delay: u31 = 400,' 'repeat_delay: u31 = 200,'
         '';
       });
+
+      # warpd 1.3.5 (nixpkgs) dies at start on river: wlroots rejects its surface
+      # teardown ("surface was destroyed before its role object") and it then spins
+      # at 100% CPU. Upstream rewrote the Wayland code after 1.3.5 without tagging
+      # a release; this is its last commit (warpd issue #252), same default keys.
+      # Wayland only: its X backend no longer compiles (a struct typo GCC 14+
+      # rejects), and warpd picks Wayland whenever WAYLAND_DISPLAY is set anyway
+      warpd = (prev.warpd.override { withX = false; }).overrideAttrs {
+        version = "1.3.5-unstable-2023-06-03";
+        src = prev.fetchFromGitHub {
+          owner = "rvaiya";
+          repo = "warpd";
+          rev = "01650eabf70846deed057a77ada3c0bbb6d97d6e";
+          hash = "sha256-61+kJvOi4oog0+tGucc1rWemdx2vp15wlluJE+1PzTs=";
+        };
+      };
     })
   ];
 

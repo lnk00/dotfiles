@@ -21,6 +21,8 @@
   home.packages = with pkgs; [
     ripgrep
     pfetch
+    # keyboard mouse, Super+m (home/river.nix)
+    warpd
   ];
 
   xdg.mimeApps.enable = true;
