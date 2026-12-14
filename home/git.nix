@@ -25,6 +25,9 @@ in
       # no more push --set-upstream origin <branch>
       push.autoSetupRemote = true;
     };
+    # `claude -w <name>` makes its worktrees in <repo>/.claude/worktrees/: not
+    # something to commit, in any repo
+    ignores = [ ".claude/worktrees/" ];
   };
 
   # the git commands of ~/.bash_history used 10 times or more (2026-12-11)
@@ -40,6 +43,9 @@ in
     # staging, since gitu is gone: hunk by hunk, or all of the current directory
     ga = "git add -p";
     gaa = "git add .";
+    # worktrees (gwt below makes one)
+    gwl = "git worktree list";
+    gwr = "git worktree remove";
   };
   # git's completion for those that take a branch or a file. bash-completion loads it on
   # the first `git <Tab>`; __git_complete needs it now
@@ -50,6 +56,47 @@ in
     __git_complete gco _git_checkout
     __git_complete gcb _git_switch
     __git_complete ga _git_add
+
+    # gwt <branch>: the branch in its own worktree next to the main repo, at
+    # ../<repo>.<branch> (a / in the name becomes -), and alacritty opens in it.
+    # The branch keeps the name as typed. An existing branch, local or on origin,
+    # is checked out; any other name is a new branch from the current commit.
+    # The main repo's untracked env and dev shell files, which git leaves out, are
+    # copied over: .env, .env.*, .envrc, flake.nix, flake.lock and the .flake folder
+    # (nix develop path:./.flake), at any depth but not inside a folder git doesn't
+    # track at all (node_modules), and never over a file the branch already has
+    gwt() {
+      if [ $# -ne 1 ]; then
+        echo 'usage: gwt <branch>' >&2
+        return 2
+      fi
+      local common main dir f
+      common=$(git rev-parse --path-format=absolute --git-common-dir) || return
+      main=''${common%/.git}
+      dir=$main.''${1//\//-}
+      if git show-ref --quiet --verify "refs/heads/$1" \
+        || git show-ref --quiet --verify "refs/remotes/origin/$1"; then
+        git worktree add "$dir" "$1"
+      else
+        git worktree add -b "$1" "$dir"
+      fi || return
+      while IFS= read -r -d "" f; do
+        f=''${f%/} # a folder comes with a trailing /
+        [ -e "$dir/$f" ] && continue
+        case ''${f##*/} in
+          .env | .env.* | .envrc | flake.nix | flake.lock | .flake)
+            mkdir -p "$dir/$(dirname "$f")" && cp -a "$main/$f" "$dir/$f" \
+              && echo "copied $f" ;;
+        esac
+      done < <(
+        # ignored ones (an ignored folder like node_modules is one entry, not read),
+        # then untracked ones that aren't ignored, file by file
+        git -C "$main" ls-files -z --others --ignored --exclude-standard --directory
+        git -C "$main" ls-files -z --others --exclude-standard
+      )
+      setsid -f alacritty --working-directory "$dir" > /dev/null 2>&1
+    }
+    __git_complete gwt _git_switch
   '';
 
   programs.gh = {
