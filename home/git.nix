@@ -35,6 +35,40 @@
     };
   };
 
+  # revdiff: review a diff in a file tree (n/p file, [ ] hunk, Space reviewed,
+  # F unreviewed only, q quit): revdiff, revdiff --staged, revdiff main,
+  # revdiff HEAD~1 HEAD, --untracked for new files
+  home.packages = [ pkgs.revdiff ];
+  # stock but for the theme: revdiff has no GitHub one, so this is alacritty's
+  # github_light palette (home/alacritty.nix) in revdiff's theme format, with
+  # GitHub's diff tints for added/removed lines; backgrounds left to the terminal
+  xdg.configFile."revdiff/config".text = ''
+    theme = github-light
+  '';
+  xdg.configFile."revdiff/themes/github-light".text = ''
+    # name: github-light
+    # description: alacritty's github_light palette, terminal background
+    chroma-style = github
+    color-accent = #0366d6
+    color-border = #d1d5da
+    color-normal = #24292f
+    color-muted = #6a737d
+    color-selected-fg = #ffffff
+    color-selected-bg = #0366d6
+    color-annotation = #b08800
+    color-cursor-fg = #0366d6
+    color-add-fg = #22863a
+    color-add-bg = #e6ffec
+    color-remove-fg = #cb2431
+    color-remove-bg = #ffebe9
+    color-modify-fg = #b08800
+    color-modify-bg = #fff8c5
+    color-status-fg = #24292f
+    color-status-bg = #d1d5da
+    color-search-fg = #24292f
+    color-search-bg = #fff8c5
+  '';
+
   # the git commands of ~/.bash_history used 10 times or more (2026-12-11)
   programs.bash.shellAliases = {
     gs = "git status";

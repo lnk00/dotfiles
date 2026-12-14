@@ -45,9 +45,9 @@ in
     shellAliases.now = "date '+%A %-d %B %Y, %H:%M'";
     shellAliases.e = "vis";
     shellAliases.f = "nnn";
-    # git diff, through diff-highlight (core.pager in git.nix). Outside a repo
-    # `diff a b` still compares two files (git diff --no-index); \diff is coreutils
-    shellAliases.diff = "git diff";
+    # revdiff (git.nix): diff, diff --staged, diff main, diff HEAD~1 HEAD.
+    # Two plain files: \diff a b (coreutils) or git diff --no-index a b (delta)
+    shellAliases.diff = "revdiff";
     # piped or redirected, bat prints plain text like cat; \cat is coreutils
     shellAliases.cat = "bat";
   };
