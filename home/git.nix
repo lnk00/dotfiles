@@ -39,11 +39,13 @@
   # F unreviewed only, q quit): revdiff, revdiff --staged, revdiff main,
   # revdiff HEAD~1 HEAD, --untracked for new files
   home.packages = [ pkgs.revdiff ];
-  # stock but for the theme: revdiff has no GitHub one, so this is alacritty's
+  # stock but for compact mode (Shift+C still toggles it) and the theme:
+  # revdiff has no GitHub one, so this is alacritty's
   # github_light palette (home/alacritty.nix) in revdiff's theme format, with
   # GitHub's diff tints for added/removed lines; backgrounds left to the terminal
   xdg.configFile."revdiff/config".text = ''
     theme = github-light
+    compact = true
   '';
   xdg.configFile."revdiff/themes/github-light".text = ''
     # name: github-light
