@@ -9,10 +9,11 @@ let
   #   move it to the adjacent output)
   # - eight bindings at the top of .keybindings: its defaults bind no key that starts
   #   a program
-  # - the colours of alacritty's github_light (home/alacritty.nix): focused border
-  #   blue #0366d6, unfocused border bright white #d1d5da (stock: green, grey), and
-  #   swaybg filling the background with its #ffffff at startup (rill and river
-  #   draw no background)
+  # - the colours of alacritty's github_light (home/alacritty.nix): one border colour
+  #   for every window, bright white #d1d5da, focused or not (stock: green focused,
+  #   grey unfocused; the focused stack is always centred, so it needs no colour of
+  #   its own), and swaybg filling the background with its #ffffff at startup (rill
+  #   and river draw no background)
   # A config file replaces rill's built-in default list of keybindings, so it starts
   # from the whole default file. `rill validate` fails the build if it doesn't parse
   rillConfig = pkgs.runCommand "rill-config.zon" { nativeBuildInputs = [ pkgs.rill ]; } ''
@@ -31,7 +32,7 @@ let
       --replace-fail '.action = .{ .move_stack_to_output = .up },' '.action = .{ .move_stack = .left },' \
       --replace-fail '.action = .{ .move_stack_to_output = .down },' '.action = .{ .move_stack = .right },' \
       --replace-fail '.focused_color = .{ .r = 141, .g = 214, .b = 0, .a = 1.0 },' \
-        '.focused_color = .{ .r = 3, .g = 102, .b = 214, .a = 1.0 },' \
+        '.focused_color = .{ .r = 209, .g = 213, .b = 218, .a = 1.0 },' \
       --replace-fail '.unfocused_color = .{ .r = 160, .g = 160, .b = 160, .a = 1.0 },' \
         '.unfocused_color = .{ .r = 209, .g = 213, .b = 218, .a = 1.0 },' \
       --replace-fail '        // .{ "command", "to", "run" },' \
