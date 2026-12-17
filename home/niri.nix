@@ -10,6 +10,10 @@ let
   #   The background is its #14161b (stock: grey), so no wallpaper tool
   # - no waybar at startup (there is no bar), and windows are asked to leave out
   #   their own title bar (prefer-no-csd), which alacritty and qutebrowser draw
+  # - the pointer hides on any key press and comes back when the mouse moves
+  #   (hide-when-typing; stock: always shown). niri has no action to toggle it
+  # - Adwaita cursors (stock theme "default" isn't installed: niri fell back to
+  #   one built-in arrow for every shape)
   # - keys, added at the top of binds: Super+Return alacritty, Super+p wmenu-run
   #   (stock Super+d: fuzzel), Super+v clipboard, Super+Shift+p passwords,
   #   Super+s / Super+Shift+s niri's screenshot of the screen / of a region,
@@ -21,7 +25,7 @@ let
   #   move it to the next/previous position (stock: h/l focus left/right, j/k
   #   the window below/above in the column, now on Super+Down/Up only;
   #   Super+Shift+j/k the monitor below/above)
-  # - render on the 4060 Ti (debug, at the end)
+  # - render on the 4060 Ti, without the cursor plane (debug, at the end)
   # `niri validate` fails the build if it doesn't parse
   niriConfig = pkgs.runCommand "niri-config.kdl" { nativeBuildInputs = [ pkgs.niri ]; } ''
     cp ${pkgs.niri.src}/resources/default-config.kdl config.kdl
@@ -53,7 +57,15 @@ let
       --replace-fail 'spawn-at-startup "waybar"' '// changed (home/niri.nix): no bar
     // spawn-at-startup "waybar"' \
       --replace-fail '// prefer-no-csd' '// changed (home/niri.nix): uncommented
-    prefer-no-csd' \
+    prefer-no-csd
+
+    // added (home/niri.nix): any key hides the pointer, moving the mouse shows it.
+    // Adwaita cursors (home.packages below); stock is "default", which no package
+    // here provides, so niri drew its built-in arrow for every shape
+    cursor {
+        xcursor-theme "Adwaita"
+        hide-when-typing
+    }' \
       --replace-fail '    Mod+D hotkey-overlay-title="Run an Application: fuzzel" { spawn "fuzzel"; }
         Super+Alt+L hotkey-overlay-title="Lock the Screen: swaylock" { spawn "swaylock"; }' \
         '    // added (home/niri.nix), in place of Mod+D fuzzel and Super+Alt+L swaylock
@@ -101,9 +113,12 @@ let
     cat >> config.kdl <<'EOF'
 
     // added (home/niri.nix): the monitor hangs off the 4060 Ti (01:00.0), but the
-    // AMD iGPU (10:00.0) is the boot VGA device, which niri would render on
+    // AMD iGPU (10:00.0) is the boot VGA device, which niri would render on.
+    // No cursor plane: on nouveau it showed a block of garbage pixels stuck to
+    // the cursor over qutebrowser; the cursor is drawn with the frame instead
     debug {
         render-drm-device "/dev/dri/by-path/pci-0000:01:00.0-render"
+        disable-cursor-plane
     }
     EOF
     niri validate -c config.kdl
@@ -113,8 +128,8 @@ in
 {
   # niri itself comes from programs.niri (configuration.nix). wmenu for wmenu-run
   # on Super+p; xwayland-satellite for X11 programs (Vial): niri starts it when
-  # one connects, if it is in PATH
-  home.packages = with pkgs; [ wmenu xwayland-satellite ];
+  # one connects, if it is in PATH; the Adwaita cursor theme of the cursor block
+  home.packages = with pkgs; [ wmenu xwayland-satellite adwaita-icon-theme ];
 
   # log in on tty1 and niri starts, as a systemd user service with the graphical
   # session (niri-session); any other tty stays a plain console, to fix things
