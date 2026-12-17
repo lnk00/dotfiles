@@ -96,8 +96,18 @@ in
   # its udev rule hands the Keebart 3w6's hidraw nodes (serial vial:f64c2b3c) to the seat user
   services.udev.packages = [ vial ];
 
-  # warpd changes here: home-manager uses this pkgs (useGlobalPkgs)
+  # warpd and niri changes here: home-manager uses this pkgs (useGlobalPkgs)
   nixpkgs.overlays = [
+    (final: prev: {
+      # warpd draws its own cursor (the orange dot) but can't hide the real one on
+      # Wayland (only the client under the pointer may). This patch: niri doesn't
+      # draw the cursor while the last pointer event came from a virtual pointer
+      # (warpd's moves, clicks, scrolls); moving the real mouse shows it again.
+      # Built from source, no cache hit; delete these lines to go back to stock
+      niri = prev.niri.overrideAttrs (old: {
+        patches = (old.patches or [ ]) ++ [ ./niri-hide-virtual-pointer.patch ];
+      });
+    })
     (final: prev: {
       # warpd 1.3.5 (nixpkgs) died at start on river: wlroots rejects its surface
       # teardown ("surface was destroyed before its role object") and it then spins

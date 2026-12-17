@@ -1,0 +1,68 @@
+diff --git a/src/input/mod.rs b/src/input/mod.rs
+index f1ad493..c49e644 100644
+--- a/src/input/mod.rs
++++ b/src/input/mod.rs
+@@ -1,4 +1,4 @@
+-use std::any::Any;
++use std::any::{Any, TypeId};
+ use std::cmp::min;
+ use std::collections::hash_map::Entry;
+ use std::collections::HashSet;
+@@ -50,6 +50,7 @@ use crate::dbus::freedesktop_a11y::KbMonBlock;
+ use crate::layout::scrolling::ScrollDirection;
+ use crate::layout::{ActivateWindow, LayoutElement as _};
+ use crate::niri::{CastTarget, PointerVisibility, State};
++use crate::protocols::virtual_pointer::VirtualPointerInputBackend;
+ use crate::ui::mru::{WindowMru, WindowMruUi};
+ use crate::ui::screenshot_ui::ScreenshotUi;
+ use crate::utils::spawning::{spawn, spawn_sh};
+@@ -150,6 +151,18 @@ impl State {
+ 
+         let mut consumed_by_a11y = false;
+         use InputEvent::*;
++        // Remember whether this pointer event came from a virtual pointer (warpd), which
++        // draws its own marker: the cursor is then not drawn until a real device moves it.
++        if matches!(
++            event,
++            PointerMotion { .. }
++                | PointerMotionAbsolute { .. }
++                | PointerButton { .. }
++                | PointerAxis { .. }
++        ) {
++            self.niri.pointer_from_virtual =
++                TypeId::of::<I>() == TypeId::of::<VirtualPointerInputBackend>();
++        }
+         match event {
+             DeviceAdded { device } => self.on_device_added(device),
+             DeviceRemoved { device } => self.on_device_removed(device),
+diff --git a/src/niri.rs b/src/niri.rs
+index ec40e01..d53ab49 100644
+--- a/src/niri.rs
++++ b/src/niri.rs
+@@ -356,6 +356,9 @@ pub struct Niri {
+     /// which passes it down through grabs, which decide what to do with it as they see fit.
+     pub pointer_contents: PointContents,
+     pub pointer_visibility: PointerVisibility,
++    /// Whether the last pointer event came from a wlr virtual pointer (warpd): the cursor is
++    /// not drawn on outputs then, as that client draws its own marker.
++    pub pointer_from_virtual: bool,
+     pub pointer_inactivity_timer: Option<RegistrationToken>,
+     /// Whether the pointer inactivity timer got reset this event loop iteration.
+     ///
+@@ -2575,6 +2578,7 @@ impl Niri {
+             dnd_icon: None,
+             pointer_contents: PointContents::default(),
+             pointer_visibility: PointerVisibility::Visible,
++            pointer_from_virtual: false,
+             pointer_inactivity_timer: None,
+             pointer_inactivity_timer_got_reset: false,
+             notified_activity_this_iteration: false,
+@@ -4209,7 +4213,7 @@ impl Niri {
+         };
+ 
+         // The pointer goes on the top.
+-        if include_pointer && self.pointer_visibility.is_visible() {
++        if include_pointer && self.pointer_visibility.is_visible() && !self.pointer_from_virtual {
+             self.render_pointer(ctx.renderer, output, &mut |elem| push(elem.into()));
+         }
+ 
