@@ -75,8 +75,16 @@ vim.api.nvim_create_autocmd('LspAttach', {
 
 -- fuzzy pickers: type to filter, CTRL-N/CTRL-P or arrows to move, Enter opens,
 -- CTRL-V/CTRL-S in a split, Tab shows a preview, Esc closes. Files and grep use
--- rg: .gitignore'd and hidden files (.env, .github/) are left out
-require('mini.pick').setup()
+-- rg: .gitignore'd and hidden files (.env, .github/) are left out. Entries are
+-- shown without icons: default_show, whose show_icons is off (stock: the
+-- builtin pickers turn it on). The window spans the whole width of Neovim
+-- (stock: 61.8%); a function so a resize is followed, mini.pick takes off
+-- the border
+local mini_pick = require('mini.pick')
+mini_pick.setup({
+  source = { show = mini_pick.default_show },
+  window = { config = function() return { width = vim.o.columns } end },
+})
 require('mini.extra').setup()
 local pick, extra = MiniPick.builtin, MiniExtra.pickers
 
