@@ -5,9 +5,9 @@ let
   # file niri writes on first start) with these changes:
   # - key repeat after 200 ms, 75 a second (stock: 600 ms, 25 a second)
   # - the focused column is always centred (stock: never)
-  # - no focus ring; a border instead, one grey for every window, focused or not:
-  #   #4f5258 from Neovim's dark palette (home/alacritty.nix). The background
-  #   is its #14161b (stock: grey), so no wallpaper tool
+  # - no focus ring; a 2 px border instead (stock 4), one grey for every window,
+  #   focused or not: #4f5258 from Neovim's dark palette (home/alacritty.nix).
+  #   The background is its #14161b (stock: grey), so no wallpaper tool
   # - no waybar at startup (there is no bar), and windows are asked to leave out
   #   their own title bar (prefer-no-csd), which alacritty and qutebrowser draw
   # - keys, added at the top of binds: Super+Return alacritty, Super+p wmenu-run
@@ -45,8 +45,9 @@ let
             width 4
             active-color "#ffc87f"
             inactive-color "#505050"' '        // changed (home/niri.nix): on, one grey #4f5258 for every window,
-            // focused or not (stock: off, orange focused, grey unfocused)
-            width 4
+            // focused or not, 2 px wide (stock: off, 4 px, orange focused,
+            // grey unfocused)
+            width 2
             active-color "#4f5258"
             inactive-color "#4f5258"' \
       --replace-fail 'spawn-at-startup "waybar"' '// changed (home/niri.nix): no bar
