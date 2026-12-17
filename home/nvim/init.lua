@@ -18,6 +18,13 @@ vim.o.fillchars = 'eob: '
 
 vim.cmd.colorscheme('github_light')
 
+-- a thin border around popups (stock: none): floating windows (K, CTRL-S,
+-- CTRL-W d, the pickers) and the completion menu. The theme predates
+-- PmenuBorder, so the menu's border takes the floats' light grey too
+vim.o.winborder = 'single'
+vim.o.pumborder = 'single'
+vim.api.nvim_set_hl(0, 'PmenuBorder', { link = 'FloatBorder' })
+
 -- oil opens directories (nvim ., :e src/) instead of Neovim's own listing, which
 -- is read-only; - opens the current file's directory, as in oil's README
 vim.g.loaded_nvim_dir_plugin = 1
