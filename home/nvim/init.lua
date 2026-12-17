@@ -30,6 +30,16 @@ vim.g.loaded_nvim_dir_plugin = 1
 require('oil').setup()
 vim.keymap.set('n', '-', '<cmd>Oil<cr>', { desc = 'open the parent directory' })
 
+-- pairs, in insert mode: ( [ { " ' ` type their closer too, typing the closer
+-- steps over it, BS between an empty pair deletes both, Enter between brackets
+-- opens a line inside. A ' after a letter (don't) stays single
+require('mini.pairs').setup()
+
+-- surroundings, in normal and visual mode: sa adds (saiw) puts ( ) around the
+-- word), sd deletes (sd"), sr replaces (sr)]); f t ? are a function call, a
+-- tag, one asked for. s alone still substitutes, after 'timeoutlen' (1 s)
+require('mini.surround').setup()
+
 -- The language servers come from each project's flake: its devshell (dev,
 -- home/shell.nix) puts them on PATH, and the ones found there start, with
 -- nvim-lspconfig's settings (its lsp/ files). The name of each, and its program
@@ -62,16 +72,19 @@ end
 vim.diagnostic.config({ virtual_text = true })
 -- grd: go to the definition, next to the stock gr keys (grr grn gri grt gra)
 vim.keymap.set('n', 'grd', vim.lsp.buf.definition, { desc = 'vim.lsp.buf.definition()' })
--- completion as you type, from the server (:h lsp-attach); CTRL-Y takes an item
-vim.opt.completeopt:append({ 'menuone', 'noselect', 'popup' })
-vim.api.nvim_create_autocmd('LspAttach', {
-  callback = function(ev)
-    local client = assert(vim.lsp.get_client_by_id(ev.data.client_id))
-    if client:supports_method('textDocument/completion') then
-      vim.lsp.completion.enable(true, client.id, ev.buf, { autotrigger = true })
-    end
-  end,
-})
+-- completion as you type: from the language server, else words of the open
+-- buffers (CTRL-N). Inside a call, the function's signature shows in a window.
+-- CTRL-N/CTRL-P move, CTRL-Y takes (and expands a snippet, marked S), CTRL-E
+-- cancels. The servers are told what it supports (snippets). No info window
+-- with the selected item's docs (stock: after 100 ms): the menu already shows
+-- the signature, and squeezed beside a wide menu the window was too narrow to
+-- read; K on the name shows the docs. mini.completion has no switch for it:
+-- the autocommand that opens it (CompleteChanged, its only use) is removed
+require('mini.completion').setup()
+vim.api.nvim_clear_autocmds({ group = 'MiniCompletion', event = 'CompleteChanged' })
+-- the menu shows 12 items at most, the rest scroll (stock: as many as fit)
+vim.o.pumheight = 12
+vim.lsp.config('*', { capabilities = MiniCompletion.get_lsp_capabilities() })
 
 -- fuzzy pickers: type to filter, CTRL-N/CTRL-P or arrows to move, Enter opens,
 -- CTRL-V/CTRL-S in a split, Tab shows a preview, Esc closes. Files and grep use
