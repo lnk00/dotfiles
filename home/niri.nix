@@ -11,6 +11,7 @@ let
   # file niri writes on first start) with these changes:
   # - key repeat after 200 ms, 75 a second (stock: 600 ms, 25 a second)
   # - the focused column is always centred (stock: never)
+  # - new windows open 70% wide: stock 50% plus two presses of Super+l (+10%)
   # - no focus ring; a 2 px border instead (stock 4), one grey for every window,
   #   focused or not: #4f5258 from Neovim's dark palette (home/alacritty.nix)
   # - the wallpaper above, drawn by swaybg (niri has no wallpaper of its own),
@@ -46,6 +47,8 @@ let
             repeat-delay 200
             repeat-rate 75' \
       --replace-fail 'center-focused-column "never"' 'center-focused-column "always"' \
+      --replace-fail 'default-column-width { proportion 0.5; }' '// changed (home/niri.nix): 0.7, as 0.5 and Super+l (+10%) twice
+        default-column-width { proportion 0.7; }' \
       --replace-fail '        // Uncomment this line to disable the focus ring.
             // off' '        // changed (home/niri.nix): off, the border below shows the windows
             off' \
