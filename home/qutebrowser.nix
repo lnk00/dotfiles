@@ -17,6 +17,10 @@
     # Google for anything typed in :open that isn't an address (stock: DuckDuckGo)
     c.url.searchengines = {"DEFAULT": "https://www.google.com/search?q={}"}
 
+    # no tab bar: tabs are still there (J/K, gt to pick one, [n/m] in the
+    # status bar) (stock: always)
+    c.tabs.show = "never"
+
     # no ad/host blocking on local dev servers (a pattern without a port
     # matches every port)
     for host in ["localhost", "127.0.0.1"]:
