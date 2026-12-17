@@ -1,13 +1,22 @@
 { pkgs, ... }:
 
 let
+  # the wallpaper (Everforest walls, nature/polyscape_2.png, 3840x2160)
+  wallpaper = pkgs.fetchurl {
+    url = "https://box.apeiros.xyz/public/everforest_walls/nature/polyscape_2.png";
+    hash = "sha256-O9LDBV9IDzeMQFjNgU+GavU6ZSF2IoRJmIn03tajbgs=";
+  };
+
   # niri's own default config (resources/default-config.kdl in its source, the
   # file niri writes on first start) with these changes:
   # - key repeat after 200 ms, 75 a second (stock: 600 ms, 25 a second)
   # - the focused column is always centred (stock: never)
   # - no focus ring; a 2 px border instead (stock 4), one grey for every window,
-  #   focused or not: #4f5258 from Neovim's dark palette (home/alacritty.nix).
-  #   The background is its #14161b (stock: grey), so no wallpaper tool
+  #   focused or not: #4f5258 from Neovim's dark palette (home/alacritty.nix)
+  # - the wallpaper above, drawn by swaybg (niri has no wallpaper of its own),
+  #   and niri's blur behind alacritty (90% opaque, home/alacritty.nix): a window
+  #   rule, as alacritty only asks for blur through KDE's protocol, which niri
+  #   doesn't speak
   # - no waybar at startup (there is no bar), and windows are asked to leave out
   #   their own title bar (prefer-no-csd), which alacritty and qutebrowser draw
   # - the pointer hides on any key press and comes back when the mouse moves
@@ -36,10 +45,6 @@ let
             // added (home/niri.nix): stock is 600 ms, 25 a second
             repeat-delay 200
             repeat-rate 75' \
-      --replace-fail '    gaps 16' '    gaps 16
-
-        // added (home/niri.nix): Neovim dark #14161b, as alacritty (stock: grey)
-        background-color "#14161b"' \
       --replace-fail 'center-focused-column "never"' 'center-focused-column "always"' \
       --replace-fail '        // Uncomment this line to disable the focus ring.
             // off' '        // changed (home/niri.nix): off, the border below shows the windows
@@ -55,7 +60,10 @@ let
             active-color "#4f5258"
             inactive-color "#4f5258"' \
       --replace-fail 'spawn-at-startup "waybar"' '// changed (home/niri.nix): no bar
-    // spawn-at-startup "waybar"' \
+    // spawn-at-startup "waybar"
+
+    // added (home/niri.nix): the wallpaper, cropped to fill the screen
+    spawn-at-startup "swaybg" "-m" "fill" "-i" "${wallpaper}"' \
       --replace-fail '// prefer-no-csd' '// changed (home/niri.nix): uncommented
     prefer-no-csd
 
@@ -112,6 +120,17 @@ let
         Mod+Shift+K     { move-column-left; }'
     cat >> config.kdl <<'EOF'
 
+    // added (home/niri.nix): blur the wallpaper behind alacritty, which is 90%
+    // opaque (home/alacritty.nix). Stock blur settings; xray, the default, blurs
+    // only the wallpaper, not the windows below
+    window-rule {
+        match app-id="^Alacritty$"
+
+        background-effect {
+            blur true
+        }
+    }
+
     // added (home/niri.nix): the monitor hangs off the 4060 Ti (01:00.0), but the
     // AMD iGPU (10:00.0) is the boot VGA device, which niri would render on.
     // No cursor plane: on nouveau it showed a block of garbage pixels stuck to
@@ -128,8 +147,9 @@ in
 {
   # niri itself comes from programs.niri (configuration.nix). wmenu for wmenu-run
   # on Super+p; xwayland-satellite for X11 programs (Vial): niri starts it when
-  # one connects, if it is in PATH; the Adwaita cursor theme of the cursor block
-  home.packages = with pkgs; [ wmenu xwayland-satellite adwaita-icon-theme ];
+  # one connects, if it is in PATH; the Adwaita cursor theme of the cursor block;
+  # swaybg for the wallpaper
+  home.packages = with pkgs; [ wmenu xwayland-satellite adwaita-icon-theme swaybg ];
 
   # log in on tty1 and niri starts, as a systemd user service with the graphical
   # session (niri-session); any other tty stays a plain console, to fix things
