@@ -6,8 +6,8 @@ let
   # - key repeat after 200 ms, 75 a second (stock: 600 ms, 25 a second)
   # - the focused column is always centred (stock: never)
   # - no focus ring; a border instead, one grey for every window, focused or not:
-  #   #d1d5da from alacritty's github_light (home/alacritty.nix). The background
-  #   is its white #ffffff (stock: grey), so no wallpaper tool
+  #   #4f5258 from Neovim's dark palette (home/alacritty.nix). The background
+  #   is its #14161b (stock: grey), so no wallpaper tool
   # - no waybar at startup (there is no bar), and windows are asked to leave out
   #   their own title bar (prefer-no-csd), which alacritty and qutebrowser draw
   # - keys, added at the top of binds: Super+Return alacritty, Super+p wmenu-run
@@ -34,8 +34,8 @@ let
             repeat-rate 75' \
       --replace-fail '    gaps 16' '    gaps 16
 
-        // added (home/niri.nix): alacritty github_light white (stock: grey)
-        background-color "#ffffff"' \
+        // added (home/niri.nix): Neovim dark #14161b, as alacritty (stock: grey)
+        background-color "#14161b"' \
       --replace-fail 'center-focused-column "never"' 'center-focused-column "always"' \
       --replace-fail '        // Uncomment this line to disable the focus ring.
             // off' '        // changed (home/niri.nix): off, the border below shows the windows
@@ -44,11 +44,11 @@ let
 
             width 4
             active-color "#ffc87f"
-            inactive-color "#505050"' '        // changed (home/niri.nix): on, one grey #d1d5da for every window,
+            inactive-color "#505050"' '        // changed (home/niri.nix): on, one grey #4f5258 for every window,
             // focused or not (stock: off, orange focused, grey unfocused)
             width 4
-            active-color "#d1d5da"
-            inactive-color "#d1d5da"' \
+            active-color "#4f5258"
+            inactive-color "#4f5258"' \
       --replace-fail 'spawn-at-startup "waybar"' '// changed (home/niri.nix): no bar
     // spawn-at-startup "waybar"' \
       --replace-fail '// prefer-no-csd' '// changed (home/niri.nix): uncommented
@@ -57,9 +57,9 @@ let
         Super+Alt+L hotkey-overlay-title="Lock the Screen: swaylock" { spawn "swaylock"; }' \
         '    // added (home/niri.nix), in place of Mod+D fuzzel and Super+Alt+L swaylock
         Mod+Return { spawn "alacritty"; }
-        // wmenu-run in the github_light colours of alacritty (wmenu has no config file):
-        // text #24292f on #ffffff, prompt and selection white on blue #0366d6
-        Mod+P hotkey-overlay-title="Run a Program: wmenu-run" { spawn "wmenu-run" "-N" "ffffff" "-n" "24292f" "-M" "0366d6" "-m" "ffffff" "-S" "0366d6" "-s" "ffffff"; }
+        // wmenu-run in the Neovim dark colours of alacritty (wmenu has no config file):
+        // text #e0e2ea on #14161b, prompt and selection dark on light blue #a6dbff
+        Mod+P hotkey-overlay-title="Run a Program: wmenu-run" { spawn "wmenu-run" "-N" "14161b" "-n" "e0e2ea" "-M" "a6dbff" "-m" "14161b" "-S" "a6dbff" "-s" "14161b"; }
         // clipboard history (home/menus.nix), Bitwarden passwords (home/passwords.nix)
         Mod+V hotkey-overlay-title="Clipboard History" { spawn "clipboard"; }
         Mod+Shift+P hotkey-overlay-title="Passwords" { spawn "passwords"; }
@@ -126,4 +126,11 @@ in
   '';
 
   xdg.configFile."niri/config.kdl".source = niriConfig;
+
+  # GTK's dialogs dark too, as the rest: the screen-share picker (libadwaita,
+  # reads color-scheme) and the file chooser (GTK 3, reads the theme name)
+  dconf.settings."org/gnome/desktop/interface" = {
+    color-scheme = "prefer-dark";
+    gtk-theme = "Adwaita-dark";
+  };
 }

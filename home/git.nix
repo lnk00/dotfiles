@@ -32,6 +32,9 @@
     options = {
       navigate = true;
       line-numbers = true;
+      # syntax colours from the terminal's own 16 (alacritty: Neovim's dark
+      # palette), not a theme of delta's (stock: Monokai Extended on dark)
+      syntax-theme = "ansi";
     };
   };
 
@@ -40,35 +43,37 @@
   # revdiff HEAD~1 HEAD, --untracked for new files
   home.packages = [ pkgs.revdiff ];
   # stock but for compact mode (Shift+C still toggles it) and the theme:
-  # revdiff has no GitHub one, so this is alacritty's
-  # github_light palette (home/alacritty.nix) in revdiff's theme format, with
-  # GitHub's diff tints for added/removed lines; backgrounds left to the terminal
+  # revdiff has no Neovim one, so this is Neovim's dark palette (as alacritty,
+  # home/alacritty.nix) in revdiff's theme format, with Neovim's own diff
+  # backgrounds (DiffAdd, DiffDelete); the rest of the background is the
+  # terminal's. Syntax: chroma has no Neovim style, nord is the nearest
+  # (pastel green strings, cyan functions)
   xdg.configFile."revdiff/config".text = ''
-    theme = github-light
+    theme = nvim-dark
     compact = true
   '';
-  xdg.configFile."revdiff/themes/github-light".text = ''
-    # name: github-light
-    # description: alacritty's github_light palette, terminal background
-    chroma-style = github
-    color-accent = #0366d6
-    color-border = #d1d5da
-    color-normal = #24292f
-    color-muted = #6a737d
-    color-selected-fg = #ffffff
-    color-selected-bg = #0366d6
-    color-annotation = #b08800
-    color-cursor-fg = #0366d6
-    color-add-fg = #22863a
-    color-add-bg = #e6ffec
-    color-remove-fg = #cb2431
-    color-remove-bg = #ffebe9
-    color-modify-fg = #b08800
-    color-modify-bg = #fff8c5
-    color-status-fg = #24292f
-    color-status-bg = #d1d5da
-    color-search-fg = #24292f
-    color-search-bg = #fff8c5
+  xdg.configFile."revdiff/themes/nvim-dark".text = ''
+    # name: nvim-dark
+    # description: Neovim's default dark palette, terminal background
+    chroma-style = nord
+    color-accent = #a6dbff
+    color-border = #4f5258
+    color-normal = #e0e2ea
+    color-muted = #9b9ea4
+    color-selected-fg = #14161b
+    color-selected-bg = #a6dbff
+    color-annotation = #fce094
+    color-cursor-fg = #a6dbff
+    color-add-fg = #b3f6c0
+    color-add-bg = #005523
+    color-remove-fg = #ffc0b9
+    color-remove-bg = #590008
+    color-modify-fg = #fce094
+    color-modify-bg = #6b5300
+    color-status-fg = #e0e2ea
+    color-status-bg = #4f5258
+    color-search-fg = #14161b
+    color-search-bg = #fce094
   '';
 
   # the git commands of ~/.bash_history used 10 times or more (2026-12-11)

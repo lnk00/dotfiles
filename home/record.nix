@@ -34,9 +34,9 @@ let
       case "''${1:-full}" in
         full) args=() ;;
         region)
-          # selection border in the github_light blue accent; slurp exits
+          # selection border in the light blue accent of Neovim dark; slurp exits
           # non-zero on Esc
-          geom=$(slurp -c '#0366d6ff') || exit 0
+          geom=$(slurp -c '#a6dbffff') || exit 0
           args=(-g "$geom")
           ;;
         *)

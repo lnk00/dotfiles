@@ -16,14 +16,13 @@ vim.o.shiftwidth = 0
 -- no ~ on the lines after the end of the file
 vim.o.fillchars = 'eob: '
 
-vim.cmd.colorscheme('github_light')
+-- no colorscheme: Neovim's default, dark because alacritty's background is
+-- (home/alacritty.nix uses the same palette)
 
 -- a thin border around popups (stock: none): floating windows (K, CTRL-S,
--- CTRL-W d, the pickers) and the completion menu. The theme predates
--- PmenuBorder, so the menu's border takes the floats' light grey too
+-- CTRL-W d, the pickers) and the completion menu
 vim.o.winborder = 'single'
 vim.o.pumborder = 'single'
-vim.api.nvim_set_hl(0, 'PmenuBorder', { link = 'FloatBorder' })
 
 -- oil opens directories (nvim ., :e src/) instead of Neovim's own listing, which
 -- is read-only; - opens the current file's directory, as in oil's README

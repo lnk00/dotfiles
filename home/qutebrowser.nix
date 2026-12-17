@@ -4,8 +4,8 @@
   home.packages = [ pkgs.qutebrowser ];
 
   # qutebrowser's defaults, with Google as the start page and search engine and its
-  # own interface (not web pages) in the github_light palette of alacritty
-  # (home/alacritty.nix), as niri and wmenu
+  # own interface in the Neovim dark palette of alacritty
+  # (home/alacritty.nix), as niri and wmenu, and dark web pages where a site has them
   xdg.configFile."qutebrowser/config.py".text = ''
     # keep settings changed with :set (autoconfig.yml), as without a config.py
     config.load_autoconfig()
@@ -22,33 +22,37 @@
     for host in ["localhost", "127.0.0.1"]:
         config.set("content.blocking.enabled", False, f"*://{host}/*")
 
-    # alacritty's github_light (alacritty-theme)
-    bg = "#ffffff"          # background
-    fg = "#24292f"          # foreground
-    grey = "#6a737d"        # white: dim text
-    light = "#d1d5da"       # bright white: panels, borders
-    mid = "#959da5"         # bright black
-    blue = "#0366d6"        # the accent: wmenu selection
-    green = "#22863a"       # bright green (white text reads on it)
-    red = "#d73a49"
-    red_dark = "#cb2431"
-    yellow = "#dbab09"
-    yellow_dark = "#b08800"
-    purple = "#5a32a3"      # magenta
+    # sites that have a dark version show it (prefers-color-scheme: dark);
+    # the others stay as they are (stock: auto, which here meant light)
+    c.colors.webpage.preferred_color_scheme = "dark"
+
+    # Neovim's default dark palette, as alacritty (alacritty-theme nvim_dark)
+    bg = "#14161b"          # NvimDarkGrey2: background
+    fg = "#e0e2ea"          # NvimLightGrey2: text
+    grey = "#9b9ea4"        # NvimLightGrey4: dim text
+    panel = "#2c2e33"       # NvimDarkGrey3: panels, borders
+    mid = "#4f5258"         # NvimDarkGrey4
+    blue = "#a6dbff"        # NvimLightBlue: the accent, as the wmenu selection
+    blue_dark = "#004c73"   # NvimDarkBlue: matched letters on the accent
+    green = "#b3f6c0"       # NvimLightGreen
+    red = "#ffc0b9"         # NvimLightRed
+    yellow = "#fce094"      # NvimLightYellow
+    magenta = "#ffcaff"     # NvimLightMagenta
+    # blue, green, red, yellow and magenta are light: text on them is in bg
 
     # completion (the : command line, open)
     c.colors.completion.fg = [fg, fg, fg]
     c.colors.completion.odd.bg = bg
     c.colors.completion.even.bg = bg
     c.colors.completion.category.fg = fg
-    c.colors.completion.category.bg = light
-    c.colors.completion.category.border.top = light
-    c.colors.completion.category.border.bottom = light
+    c.colors.completion.category.bg = panel
+    c.colors.completion.category.border.top = panel
+    c.colors.completion.category.border.bottom = panel
     c.colors.completion.item.selected.fg = bg
     c.colors.completion.item.selected.bg = blue
     c.colors.completion.item.selected.border.top = blue
     c.colors.completion.item.selected.border.bottom = blue
-    c.colors.completion.item.selected.match.fg = light
+    c.colors.completion.item.selected.match.fg = blue_dark
     c.colors.completion.match.fg = blue
     c.colors.completion.scrollbar.fg = mid
     c.colors.completion.scrollbar.bg = bg
@@ -65,28 +69,28 @@
     # hints (f)
     c.colors.hints.fg = bg
     c.colors.hints.bg = blue
-    c.colors.hints.match.fg = light
+    c.colors.hints.match.fg = blue_dark
     c.hints.border = "1px solid " + blue
 
     # key hints
     c.colors.keyhint.fg = fg
     c.colors.keyhint.suffix.fg = blue
-    c.colors.keyhint.bg = light
+    c.colors.keyhint.bg = panel
 
     # messages
     c.colors.messages.error.fg = bg
     c.colors.messages.error.bg = red
-    c.colors.messages.error.border = red_dark
-    c.colors.messages.warning.fg = fg
+    c.colors.messages.error.border = red
+    c.colors.messages.warning.fg = bg
     c.colors.messages.warning.bg = yellow
-    c.colors.messages.warning.border = yellow_dark
+    c.colors.messages.warning.border = yellow
     c.colors.messages.info.fg = fg
     c.colors.messages.info.bg = bg
-    c.colors.messages.info.border = light
+    c.colors.messages.info.border = panel
 
     # prompts
     c.colors.prompts.fg = fg
-    c.colors.prompts.border = "1px solid " + light
+    c.colors.prompts.border = "1px solid " + panel
     c.colors.prompts.bg = bg
     c.colors.prompts.selected.fg = bg
     c.colors.prompts.selected.bg = blue
@@ -105,18 +109,18 @@
     c.colors.statusbar.command.private.fg = bg
     c.colors.statusbar.command.private.bg = grey
     c.colors.statusbar.caret.fg = bg
-    c.colors.statusbar.caret.bg = purple
+    c.colors.statusbar.caret.bg = magenta
     c.colors.statusbar.caret.selection.fg = bg
-    c.colors.statusbar.caret.selection.bg = purple
+    c.colors.statusbar.caret.selection.bg = magenta
     c.colors.statusbar.progress.bg = blue
     c.colors.statusbar.url.fg = fg
     c.colors.statusbar.url.error.fg = red
     c.colors.statusbar.url.hover.fg = blue
     c.colors.statusbar.url.success.http.fg = fg
     c.colors.statusbar.url.success.https.fg = green
-    c.colors.statusbar.url.warn.fg = yellow_dark
+    c.colors.statusbar.url.warn.fg = yellow
 
-    # tabs: the selected one blue, as wmenu's selection
+    # tabs: the selected one light blue, as the wmenu selection
     c.colors.tabs.bar.bg = bg
     c.colors.tabs.indicator.start = blue
     c.colors.tabs.indicator.stop = green
@@ -130,9 +134,9 @@
     c.colors.tabs.selected.even.fg = bg
     c.colors.tabs.selected.even.bg = blue
     c.colors.tabs.pinned.odd.fg = fg
-    c.colors.tabs.pinned.odd.bg = light
+    c.colors.tabs.pinned.odd.bg = panel
     c.colors.tabs.pinned.even.fg = fg
-    c.colors.tabs.pinned.even.bg = light
+    c.colors.tabs.pinned.even.bg = panel
     c.colors.tabs.pinned.selected.odd.fg = bg
     c.colors.tabs.pinned.selected.odd.bg = blue
     c.colors.tabs.pinned.selected.even.fg = bg

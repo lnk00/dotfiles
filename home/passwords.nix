@@ -13,7 +13,7 @@ let
   # wmenu as Super+p runs it (home/niri.nix), case-insensitive, 15 lines a list
   menu = ''
     menu() {
-      wmenu -i -l 15 -N ffffff -n 24292f -M 0366d6 -m ffffff -S 0366d6 -s ffffff "$@"
+      wmenu -i -l 15 -N 14161b -n e0e2ea -M a6dbff -m 14161b -S a6dbff -s 14161b "$@"
     }
   '';
 
