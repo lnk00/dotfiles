@@ -5,7 +5,7 @@
 
   # qutebrowser's defaults, with Google as the start page and search engine and its
   # own interface (not web pages) in the github_light palette of alacritty
-  # (home/alacritty.nix), as rill and wmenu
+  # (home/alacritty.nix), as niri and wmenu
   xdg.configFile."qutebrowser/config.py".text = ''
     # keep settings changed with :set (autoconfig.yml), as without a config.py
     config.load_autoconfig()
@@ -28,7 +28,7 @@
     grey = "#6a737d"        # white: dim text
     light = "#d1d5da"       # bright white: panels, borders
     mid = "#959da5"         # bright black
-    blue = "#0366d6"        # the accent: rill focused border, wmenu selection
+    blue = "#0366d6"        # the accent: wmenu selection
     green = "#22863a"       # bright green (white text reads on it)
     red = "#d73a49"
     red_dark = "#cb2431"
@@ -116,7 +116,7 @@
     c.colors.statusbar.url.success.https.fg = green
     c.colors.statusbar.url.warn.fg = yellow_dark
 
-    # tabs: the selected one blue, as the focused window in rill
+    # tabs: the selected one blue, as wmenu's selection
     c.colors.tabs.bar.bg = bg
     c.colors.tabs.indicator.start = blue
     c.colors.tabs.indicator.stop = green

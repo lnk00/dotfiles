@@ -1,6 +1,6 @@
 { pkgs, ... }:
 
-# Bitwarden from wmenu: Super+Shift+p (home/river.nix), or `passwords` from
+# Bitwarden from wmenu: Super+Shift+p (home/niri.nix), or `passwords` from
 # Super+p. Pick an entry, then password, code (TOTP) or username: it goes on the
 # clipboard for 45 seconds, and never into cliphist's history (home/menus.nix).
 #
@@ -10,7 +10,7 @@
 # The server and the email live in rbw's own config (~/.config/rbw), asked on
 # the first run, so they stay out of git
 let
-  # wmenu as Super+p runs it (home/river.nix), case-insensitive, 15 lines a list
+  # wmenu as Super+p runs it (home/niri.nix), case-insensitive, 15 lines a list
   menu = ''
     menu() {
       wmenu -i -l 15 -N ffffff -n 24292f -M 0366d6 -m ffffff -S 0366d6 -s ffffff "$@"

@@ -2,8 +2,8 @@
 
 let
   # records the screen to a dated mp4 in ~/Videos/Recordings, no sound;
-  # rill runs it on Super+Ctrl+s (full screen) and Super+Ctrl+Shift+s (region)
-  # (home/river.nix). Either key pressed during a recording stops it.
+  # niri runs it on Super+Ctrl+s (full screen) and Super+Ctrl+Shift+s (region)
+  # (home/niri.nix). Either key pressed during a recording stops it.
   # wf-recorder rounds an odd region size down to even by itself (libx264 needs it)
   #
   # While it records, a red "● REC m:ss" notification (home/mako.nix) counts the
@@ -34,7 +34,7 @@ let
       case "''${1:-full}" in
         full) args=() ;;
         region)
-          # selection border in the blue of rill's focused border; slurp exits
+          # selection border in the github_light blue accent; slurp exits
           # non-zero on Esc
           geom=$(slurp -c '#0366d6ff') || exit 0
           args=(-g "$geom")

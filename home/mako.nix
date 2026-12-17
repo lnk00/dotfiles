@@ -3,12 +3,12 @@
 {
   # notifications: the REC indicator of home/record.nix, the thumbnail of
   # home/screenshot.nix, and any other app that sends one. D-Bus-activated on the
-  # first notification (river-init exports WAYLAND_DISPLAY), nothing to autostart.
+  # first notification (niri-session exports WAYLAND_DISPLAY), nothing to autostart.
   # Stock mako except:
   services.mako = {
     enable = true;
     settings = {
-      # the github_light colours of alacritty, rill and wmenu: text #24292f on
+      # the github_light colours of alacritty, niri and wmenu: text #24292f on
       # #ffffff, blue #0366d6 border (stock: white on dark blue)
       background-color = "#ffffff";
       text-color = "#24292f";

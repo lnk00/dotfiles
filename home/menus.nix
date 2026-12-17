@@ -2,9 +2,9 @@
 
 # Small wmenu menus, run by name from wmenu-run (Super+p, then type clipboard,
 # projects, bookmarks or bluetooth). Clipboard history also has its own key,
-# Super+v (home/river.nix). All four use the github_light colours of Super+p
+# Super+v (home/niri.nix). All four use the github_light colours of Super+p
 let
-  # wmenu as Super+p runs it (home/river.nix), case-insensitive, 15 lines a list
+  # wmenu as Super+p runs it (home/niri.nix), case-insensitive, 15 lines a list
   menu = ''
     menu() {
       wmenu -i -l 15 -N ffffff -n 24292f -M 0366d6 -m ffffff -S 0366d6 -s ffffff "$@"
@@ -44,11 +44,11 @@ let
   # name and then the address (or just the address); # starts a comment. A pick
   # opens in qutebrowser. "add bookmark" saves the address on the clipboard (yy in
   # qutebrowser copies the page's) under a name you type; "edit bookmarks" opens
-  # the file in vis, to rename or delete. Anything typed that matches nothing goes
+  # the file in nvim, to rename or delete. Anything typed that matches nothing goes
   # to qutebrowser as is: an address, or a Google search
   bookmarks = pkgs.writeShellApplication {
     name = "bookmarks";
-    runtimeInputs = with pkgs; [ coreutils gnugrep wmenu wl-clipboard alacritty vis ];
+    runtimeInputs = with pkgs; [ coreutils gnugrep wmenu wl-clipboard alacritty ];
     text = menu + ''
       file=''${XDG_CONFIG_HOME:-$HOME/.config}/bookmarks
       if [ ! -e "$file" ]; then
@@ -59,7 +59,7 @@ let
                   echo 'edit bookmarks'; } | menu -p bookmark) || exit 0
       case $choice in
         'edit bookmarks')
-          exec alacritty -e vis "$file" ;;
+          exec alacritty -e nvim "$file" ;;
         'add bookmark')
           url=$(wl-paste --no-newline 2>/dev/null || true)
           if ! [[ $url =~ ^[a-z]+://[^[:space:]]+$ ]]; then
@@ -107,10 +107,9 @@ in
   home.packages = [ clipboard projects bookmarks bluetooth ];
 
   # clipboard history: wl-paste --watch hands every copy to cliphist (text and
-  # images, 500 entries), from river's session (home/river.nix), which gives it
-  # WAYLAND_DISPLAY. Only the clipboard: a selection isn't recorded until copied
+  # images, 500 entries), in the graphical session niri starts (home/niri.nix),
+  # which has WAYLAND_DISPLAY. Only the clipboard: a selection isn't recorded until copied
   services.cliphist = {
     enable = true;
-    systemdTargets = [ "river-session.target" ];
   };
 }

@@ -24,8 +24,8 @@ let
   };
 in
 {
-  # nnn and bat for the f and cat aliases below
-  home.packages = [ dev pkgs.nnn pkgs.bat ];
+  # bat for the cat alias below
+  home.packages = [ dev pkgs.bat ];
 
   programs.bash = {
     enable = true;
@@ -43,8 +43,9 @@ in
     # `up` errors unless every non-default flag is repeated
     shellAliases.ts = "sudo tailscale up --operator=lnk0 --accept-routes";
     shellAliases.now = "date '+%A %-d %B %Y, %H:%M'";
-    shellAliases.e = "vis";
-    shellAliases.f = "nnn";
+    shellAliases.e = "nvim";
+    # the current directory in oil (home/nvim.nix)
+    shellAliases.f = "nvim .";
     # revdiff (git.nix): diff, diff --staged, diff main, diff HEAD~1 HEAD.
     # Two plain files: \diff a b (coreutils) or git diff --no-index a b (delta)
     shellAliases.diff = "revdiff";
