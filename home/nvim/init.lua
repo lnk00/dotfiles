@@ -115,3 +115,34 @@ map('w', '<cmd>write<cr>', ':write')
 map('q', '<cmd>quit<cr>', ':quit')
 map('x', '<cmd>exit<cr>', ':exit, write and quit')
 map('c', '<cmd>bdelete<cr>', ':bdelete, close the buffer')
+
+-- clues: after a prefix key (Space, g, z, [ ], CTRL-W, ' ` " for marks and
+-- registers, CTRL-X and CTRL-R in insert mode), a window lists the keys that
+-- can follow, with their desc, after 'delay' (1 s; type on and it never
+-- shows). The README's starter set. Set up last: its triggers are
+-- buffer-local mappings that must come after the others
+local miniclue = require('mini.clue')
+miniclue.setup({
+  triggers = {
+    { mode = { 'n', 'x' }, keys = '<Leader>' },
+    { mode = 'n', keys = '[' },
+    { mode = 'n', keys = ']' },
+    { mode = 'i', keys = '<C-x>' },
+    { mode = { 'n', 'x' }, keys = 'g' },
+    { mode = { 'n', 'x' }, keys = "'" },
+    { mode = { 'n', 'x' }, keys = '`' },
+    { mode = { 'n', 'x' }, keys = '"' },
+    { mode = { 'i', 'c' }, keys = '<C-r>' },
+    { mode = 'n', keys = '<C-w>' },
+    { mode = { 'n', 'x' }, keys = 'z' },
+  },
+  clues = {
+    miniclue.gen_clues.square_brackets(),
+    miniclue.gen_clues.builtin_completion(),
+    miniclue.gen_clues.g(),
+    miniclue.gen_clues.marks(),
+    miniclue.gen_clues.registers(),
+    miniclue.gen_clues.windows(),
+    miniclue.gen_clues.z(),
+  },
+})
