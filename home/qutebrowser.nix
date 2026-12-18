@@ -1,19 +1,32 @@
 { pkgs, ... }:
 
+let
+  # the background of the interface (NvimDarkGrey2), as alacritty
+  bg = "#14161b";
+
+  # the blank page: an empty page in bg. Not about:blank with
+  # colors.webpage.bg: dark mode (on in autoconfig.yml) paints any page that
+  # sets no background #121212 whatever that says; one that sets its own keeps it
+  blank = pkgs.writeText "blank.html" ''
+    <!DOCTYPE html>
+    <title>blank</title>
+    <style>html { background: ${bg} }</style>
+  '';
+in
 {
   home.packages = [ pkgs.qutebrowser ];
 
-  # qutebrowser's defaults, with Google as the start page and search engine and its
+  # qutebrowser's defaults, with a blank start page, Google as the search engine and its
   # own interface in the Neovim dark palette of alacritty
   # (home/alacritty.nix), as niri and wmenu, and dark web pages where a site has them
   xdg.configFile."qutebrowser/config.py".text = ''
     # keep settings changed with :set (autoconfig.yml), as without a config.py
     config.load_autoconfig()
 
-    # Google at startup, and for :open without an address (o then Enter)
+    # a blank page at startup, and for :open without an address (o then Enter)
     # (stock: start.duckduckgo.com for both)
-    c.url.start_pages = ["https://www.google.com/"]
-    c.url.default_page = "https://www.google.com/"
+    c.url.start_pages = ["file://${blank}"]
+    c.url.default_page = "file://${blank}"
     # Google for anything typed in :open that isn't an address (stock: DuckDuckGo)
     c.url.searchengines = {"DEFAULT": "https://www.google.com/search?q={}"}
 
@@ -31,7 +44,7 @@
     c.colors.webpage.preferred_color_scheme = "dark"
 
     # Neovim's default dark palette, as alacritty (alacritty-theme nvim_dark)
-    bg = "#14161b"          # NvimDarkGrey2: background
+    bg = "${bg}"          # NvimDarkGrey2: background (the let above)
     fg = "#e0e2ea"          # NvimLightGrey2: text
     grey = "#9b9ea4"        # NvimLightGrey4: dim text
     panel = "#2c2e33"       # NvimDarkGrey3: panels, borders
