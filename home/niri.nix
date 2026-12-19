@@ -35,6 +35,8 @@ let
   #   move it to the next/previous position (stock: h/l focus left/right, j/k
   #   the window below/above in the column, now on Super+Down/Up only;
   #   Super+Shift+j/k the monitor below/above)
+  # - the overview backdrop (Super+o, and between workspaces when switching) in
+  #   the background #14161b of Neovim's dark palette (stock #262626)
   # - render on the 4060 Ti, without the cursor plane (debug, at the end)
   # `niri validate` fails the build if it doesn't parse
   niriConfig = pkgs.runCommand "niri-config.kdl" { nativeBuildInputs = [ pkgs.niri ]; } ''
@@ -132,6 +134,12 @@ let
         background-effect {
             blur true
         }
+    }
+
+    // added (home/niri.nix): the overview backdrop in the background of
+    // Neovim's dark palette, as alacritty and wmenu (stock #262626)
+    overview {
+        backdrop-color "#14161b"
     }
 
     // added (home/niri.nix): the monitor hangs off the 4060 Ti (01:00.0), but the

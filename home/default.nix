@@ -21,6 +21,8 @@
     pfetch
     # keyboard mouse, Super+m (home/niri.nix)
     warpd
+    # wl-paste on PATH: Claude Code reads pasted images through it
+    wl-clipboard
   ];
 
   xdg.mimeApps.enable = true;
