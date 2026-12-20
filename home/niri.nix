@@ -1,10 +1,10 @@
 { pkgs, ... }:
 
 let
-  # the wallpaper (Everforest walls, nature/polyscape_2.png, 3840x2160)
+  # the wallpaper (wallhaven q2r82d, a classical painting of waves, 2925x1693)
   wallpaper = pkgs.fetchurl {
-    url = "https://box.apeiros.xyz/public/everforest_walls/nature/polyscape_2.png";
-    hash = "sha256-O9LDBV9IDzeMQFjNgU+GavU6ZSF2IoRJmIn03tajbgs=";
+    url = "https://w.wallhaven.cc/full/q2/wallhaven-q2r82d.png";
+    hash = "sha256-+vgLVHIa9LjpctbWcsfU/qhvj3XfZLr3rqsaTpG8yQU=";
   };
 
   # niri's own default config (resources/default-config.kdl in its source, the
