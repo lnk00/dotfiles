@@ -1,6 +1,10 @@
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 
 let
+  # starship hides a group whose variables are all empty, so git_status uses
+  # an invisible-but-present symbol: a dirty tree then shows a bare "*".
+  zwsp = builtins.fromJSON ''"​"'';
+
   # nix develop on the nearest flake above $PWD: a personal, git-untracked
   # .flake/ (path: skips git, which would hide it) wins over a root flake.nix
   dev = pkgs.writeShellApplication {
@@ -27,14 +31,58 @@ in
   # bat for the cat alias below
   home.packages = [ dev pkgs.bat ];
 
+  # main's prompt before 2026-12-05 (git 0fcfd4f): the directory, the git
+  # branch, "*" on a dirty tree, ❄ in a nix shell, then ❯ (red after a failed
+  # command). Only ANSI colour names, so it follows alacritty's palette.
+  # ❄ replaces the Nerd Font NixOS logo: no Nerd Font is installed any more
+  programs.starship = {
+    enable = true;
+    settings = {
+      add_newline = false;
+      format = lib.concatStrings [
+        "$directory"
+        "$git_branch"
+        "$git_state"
+        "$git_status"
+        "$nix_shell"
+        "$character"
+      ];
+      directory.style = "bold";
+      character = {
+        success_symbol = "[❯](bold)";
+        error_symbol = "[❯](red)";
+        vimcmd_symbol = "[❮](green)";
+      };
+      git_branch = {
+        format = "[$branch]($style)";
+        truncation_length = 24;
+        style = "bright-black";
+      };
+      git_status = {
+        format = "[[(*$conflicted$untracked$modified$staged$renamed$deleted)](bold) ($ahead_behind$stashed)]($style)";
+        style = "bold";
+        conflicted = zwsp;
+        untracked = zwsp;
+        modified = zwsp;
+        staged = zwsp;
+        renamed = zwsp;
+        deleted = zwsp;
+        stashed = "≡";
+      };
+      git_state = {
+        format = "\\([$state( $progress_current/$progress_total)]($style)\\) ";
+        style = "bright-black";
+      };
+      nix_shell = {
+        format = "[$symbol]($style) ";
+        symbol = "❄";
+        style = "blue";
+      };
+    };
+  };
+
   programs.bash = {
     enable = true;
-    # the prompt is NixOS's stock one (programs.bash.promptInit, /etc/bashrc, read
-    # before this file) without its \n, the empty line above every prompt. It is
-    # the first character, except with TERM=xterm, where a title escape comes first
-    initExtra = ''
-      PS1=''${PS1/\\n/}
-    '';
     # /etc/nixos is owned by lnk0: evaluate as the user, sudo only to activate
     shellAliases.sys-rebuild = "nixos-rebuild switch --flake /etc/nixos#nixos --sudo";
     # bump every flake input (nixpkgs, home-manager) in flake.lock, then switch
