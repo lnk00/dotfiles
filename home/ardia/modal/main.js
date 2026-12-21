@@ -1,14 +1,18 @@
-// Runs the Ardia commands that the page script (scripts/keys.js) asks for.
+// Does what the page script (scripts/keys.js) asks for:
 //
-// Ardia (0.2.52) doesn't let a plugin call `run`, so each command goes through the
-// ardia command instead: `ardia-cli call run -p command=<name>`, as the menus and
-// the command bar run it. The first time, Ardia asks in its window whether the
-// ardia command may control it; that answer is kept.
+// - run: an Ardia command. Ardia (0.2.52) doesn't let a plugin call `run`, so each
+//   command goes through the ardia command instead: `ardia-cli call run -p
+//   command=<name>`, as the menus and the command bar run it. The first time,
+//   Ardia asks in its window whether the ardia command may control it; that
+//   answer is kept. Only the commands below: a page can't make the plugin run
+//   anything else.
+// - open: a link (F) in a new background tab, right after the current one;
+//   http and https only.
 //
-// Only the commands below: a page can't make the plugin run anything else.
 // Every request gets an answer, { ok } or { error }; the page script shows errors.
 import { message, reply } from "ardia/extensions";
 import { spawn, output, exit } from "ardia/process";
+import { active, open } from "ardia/tabs";
 
 const COMMANDS = new Set([
   "focusCommandBar",
@@ -60,7 +64,27 @@ output.on(({ id, stream, data }) => {
 
 exit.on(({ id, code }) => finish(id, code));
 
+function openTab(event) {
+  const url = String(event.payload?.url ?? "");
+  if (!/^https?:\/\//i.test(url)) {
+    answer(event, { error: "only http and https links open in a new tab" });
+    return;
+  }
+  const tab = active();
+  open(url, tab ? { background: true, after: tab.id } : { background: true }).then(
+    () => answer(event, { ok: true }),
+    (error) => {
+      console.error(`modal: open failed: ${error}`);
+      answer(event, { error: String(error) });
+    },
+  );
+}
+
 message.on((event) => {
+  if (event.topic === "open") {
+    openTab(event);
+    return;
+  }
   if (event.topic !== "run") return;
   const command = event.payload?.command;
   if (!COMMANDS.has(command)) {

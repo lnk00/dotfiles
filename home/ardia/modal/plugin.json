@@ -3,10 +3,11 @@
   "id": "modal",
   "name": "Modal Keys",
   "version": "0.1.0",
-  "description": "qutebrowser-style normal and insert modes: o, O, T, J/K, H/L, d/u, r, j/k, gg/G, Ctrl+d/u, i and Esc.",
+  "description": "qutebrowser-style modes and keys: o, O, b/T, J/K, H/L, d/u, r, f/F hints, gi, j/k, gg/G, Ctrl+d/u, i and Esc.",
   "main": "main.js",
   "capabilities": {
     "process": ["ardia-cli"],
+    "tabs": true,
     "scripts": ["*://*/*"]
   },
   "contributes": {
