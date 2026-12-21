@@ -42,13 +42,14 @@ let
 
   # ~/.config/bookmarks, a plain file (kept out of git): one bookmark a line, a
   # name and then the address (or just the address); # starts a comment. A pick
-  # opens in qutebrowser. "add bookmark" saves the address on the clipboard (yy in
-  # qutebrowser copies the page's) under a name you type; "edit bookmarks" opens
-  # the file in nvim, to rename or delete. Anything typed that matches nothing goes
-  # to qutebrowser as is: an address, or a Google search
+  # opens in Ardia. "add bookmark" saves the address on the clipboard (Ctrl+L,
+  # Ctrl+C in Ardia copies the page's) under a name you type; "edit bookmarks"
+  # opens the file in nvim, to rename or delete. Anything typed that matches
+  # nothing opens as an address (with :// or a dot and no space, as qutebrowser
+  # did; localhost over plain http), else as a Google search
   bookmarks = pkgs.writeShellApplication {
     name = "bookmarks";
-    runtimeInputs = with pkgs; [ coreutils gnugrep wmenu wl-clipboard alacritty ];
+    runtimeInputs = with pkgs; [ coreutils gnugrep jq wmenu wl-clipboard alacritty ardia ];
     text = menu + ''
       file=''${XDG_CONFIG_HOME:-$HOME/.config}/bookmarks
       if [ ! -e "$file" ]; then
@@ -63,19 +64,28 @@ let
         'add bookmark')
           url=$(wl-paste --no-newline 2>/dev/null || true)
           if ! [[ $url =~ ^[a-z]+://[^[:space:]]+$ ]]; then
-            echo 'no address on the clipboard: copy one first (yy in qutebrowser)' \
+            echo 'no address on the clipboard: copy one first (Ctrl+L, Ctrl+C in Ardia)' \
               | menu -p bookmark > /dev/null || true
             exit 0
           fi
           name=$(menu -p "name for $url" < /dev/null) || exit 0
           echo "$name $url" >> "$file" ;;
         *)
-          # a bookmark opens its address (the last word), typed text goes whole;
-          # qutebrowser from PATH: the running one opens it in a new tab
+          # a bookmark opens its address (the last word); typed text becomes an
+          # address or a Google search here (qutebrowser did that itself). The
+          # running Ardia opens it in a new tab
           if grep -qxF -- "$choice" "$file"; then
             choice=''${choice##* }
+          elif [[ $choice =~ ^[a-z]+:// ]]; then
+            :
+          elif [[ $choice =~ ^(localhost|127\.0\.0\.1)([:/]|$) ]]; then
+            choice=http://$choice
+          elif [[ $choice == *.* && $choice != *' '* ]]; then
+            choice=https://$choice
+          else
+            choice="https://www.google.com/search?q=$(jq -rn --arg q "$choice" '$q | @uri')"
           fi
-          exec qutebrowser "$choice" ;;
+          exec ardia "$choice" ;;
       esac
     '';
   };

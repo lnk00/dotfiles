@@ -51,8 +51,8 @@ in
   programs.dconf.enable = true;
 
   fonts.enableDefaultPackages = true;
-  # JetBrains Mono is fontconfig's monospace: alacritty, wmenu and qutebrowser's own
-  # bars all ask for "monospace" by default, so none of them needs a font setting.
+  # JetBrains Mono is fontconfig's monospace: alacritty and wmenu both ask for
+  # "monospace" by default, so neither needs a font setting.
   # sans-serif and serif stay DejaVu
   fonts.packages = [ pkgs.jetbrains-mono ];
   fonts.fontconfig.defaultFonts.monospace = [ "JetBrains Mono" ];
@@ -80,7 +80,7 @@ in
   # The desktop is niri (Wayland), started from tty1 (home/niri.nix); its config
   # and the programs it runs are in home/, one file a program. The module brings
   # niri's systemd units and its portals: screen sharing (Google Meet in
-  # qutebrowser) goes through xdg-desktop-portal-gnome, which asks what to share
+  # Ardia) goes through xdg-desktop-portal-gnome, which asks what to share
   # (a screen or a window) in its own dialog. The file chooser is GTK's own
   # (stock: Nautilus's, a whole GNOME file manager for one dialog)
   programs.niri = {

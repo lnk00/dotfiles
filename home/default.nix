@@ -7,7 +7,6 @@
     ./niri.nix
     ./alacritty.nix
     ./nvim.nix
-    ./qutebrowser.nix
     ./menus.nix
     ./passwords.nix
     ./record.nix
@@ -23,11 +22,18 @@
     warpd
     # wl-paste on PATH: Claude Code reads pasted images through it
     wl-clipboard
+    # the browser (Chromium), from its own flake (flake.nix); ardia-cli drives it
+    ardia
   ];
 
   xdg.mimeApps.enable = true;
-  xdg.mimeApps.defaultApplications."x-scheme-handler/claude-cli" = "claude-code-url-handler.desktop";
-  # screen recordings (home/record.nix) open in qutebrowser from xdg-open (gx in oil):
-  # its QtWebEngine plays h264, and it is the only video player here
-  xdg.mimeApps.defaultApplications."video/mp4" = "org.qutebrowser.qutebrowser.desktop";
+  # Ardia is the browser: web links and pages from xdg-open, and screen recordings
+  # (home/record.nix, gx in oil), as it plays h264 and is the only video player here
+  xdg.mimeApps.defaultApplications = {
+    "x-scheme-handler/claude-cli" = "claude-code-url-handler.desktop";
+    "text/html" = "ardia.desktop";
+    "x-scheme-handler/http" = "ardia.desktop";
+    "x-scheme-handler/https" = "ardia.desktop";
+    "video/mp4" = "ardia.desktop";
+  };
 }
