@@ -5,7 +5,7 @@
 #
 # Plus two plugins of my own:
 # - ardia/modal: qutebrowser-style modes and plain keys (o, O, b/T, J/K, H/L,
-#   d/u, r, f/F link hints, gi, j/k, gg/G, Ctrl+d/u, i, Esc). A page script
+#   d/u, r, yy, f/F link hints, gi, j/k, gg/G, Ctrl+d/u, i, Esc). A page script
 #   catches the keys; plugins can't run Ardia's commands themselves, so main.js
 #   runs each one through `ardia-cli call run` (the first time, Ardia asks
 #   whether the ardia command may control it, and asks again after `nix flake

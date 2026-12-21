@@ -25,6 +25,7 @@ const COMMANDS = new Set([
   "closeTab",
   "reopenClosedTab",
   "reload",
+  "copyUrl",
 ]);
 
 function answer(event, payload) {

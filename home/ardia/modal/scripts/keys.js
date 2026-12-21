@@ -7,6 +7,7 @@
 // leaves it (and the field).
 // Hints: f puts a label on everything clickable in view, typing one clicks it;
 // F opens a link in a new background tab instead. Esc or Backspace to step back.
+// yy copies the page's address (Ardia's own Copy URL, with its toast).
 // Keys with Ctrl, Alt or Super pass through, except Ctrl+d / Ctrl+u.
 (() => {
   if (window.top !== window) return;
@@ -27,11 +28,11 @@
     r: "reload",
   };
   const LINE = 60; // px, j and k
-  const SEQUENCE_MS = 1000; // time for the second key of gg and gi
+  const SEQUENCE_MS = 1000; // time for the second key of gg, gi and yy
   const HINT_CHARS = "asdfghjkl"; // qutebrowser's hints.chars
 
   let insert = false; // insert mode by i, until Esc
-  let pending = ""; // "g" after a first g
+  let pending = ""; // the first key of gg, gi or yy, until the second
   let pendingTimer = 0;
   const swallowed = new Set(); // codes whose keyup the page mustn't see either
 
@@ -421,15 +422,19 @@
       return null;
     }
     if (event.ctrlKey || event.altKey || event.metaKey) return null;
-    if (pending === "g") {
+    if (pending) {
+      const first = pending;
       clearPending();
-      if (key === "g") return () => scroller().scrollTo({ top: 0, behavior: "instant" });
-      if (key === "i") return () => focusFirstField();
+      if (first === "g" && key === "g") {
+        return () => scroller().scrollTo({ top: 0, behavior: "instant" });
+      }
+      if (first === "g" && key === "i") return () => focusFirstField();
+      if (first === "y" && key === "y") return () => run("copyUrl");
       return null;
     }
-    if (key === "g") {
+    if (key === "g" || key === "y") {
       return () => {
-        pending = "g";
+        pending = key;
         pendingTimer = setTimeout(clearPending, SEQUENCE_MS);
       };
     }
