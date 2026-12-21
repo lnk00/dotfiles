@@ -25,14 +25,22 @@
   xdg.configFile."ardia/plugins/tiles".source = ./ardia/tiles;
 
   # Ardia's config files (Ardia only reads them; `ardia-cli config check`).
-  # config.json picks the theme and nothing else; the theme squares the corners
-  # of the strip's tabs and pinned tiles (radius.row) and of the sidebar's
-  # pinned tiles (radius.pinned).
+  # config.json picks the theme and nothing else; the theme squares every corner
+  # a theme can reach: strip tabs and pinned tiles (row), sidebar pinned tiles
+  # (pinned), list and menu rows, fields, cards (tile), chips and keys
+  # (control), toolbar buttons (toolbar), popovers and menus (panel), the tab
+  # switcher and large panels (sheet). Not the command bar's outer box: in
+  # Minimalism it is the centred style, whose radius Ardia 0.2.52 fixes in code.
   xdg.configFile."ardia/config/config.json".text = builtins.toJSON { theme = "square"; };
   xdg.configFile."ardia/config/themes/square.json".text = builtins.toJSON {
     metrics.radius = {
       row = 0;
       pinned = 0;
+      tile = 0;
+      control = 0;
+      toolbar = 0;
+      panel = 0;
+      sheet = 0;
     };
   };
 }
