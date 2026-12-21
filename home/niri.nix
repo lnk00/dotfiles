@@ -14,10 +14,7 @@ let
   # - new windows open 70% wide: stock 50% plus two presses of Super+l (+10%)
   # - no focus ring; a 2 px border instead (stock 4), one grey for every window,
   #   focused or not: #4f5258 from Neovim's dark palette (home/alacritty.nix)
-  # - the wallpaper above, drawn by swaybg (niri has no wallpaper of its own),
-  #   and niri's blur behind alacritty (90% opaque, home/alacritty.nix): a window
-  #   rule, as alacritty only asks for blur through KDE's protocol, which niri
-  #   doesn't speak
+  # - the wallpaper above, drawn by swaybg (niri has no wallpaper of its own)
   # - no waybar at startup (there is no bar), and windows are asked to leave out
   #   their own title bar (prefer-no-csd), which alacritty draws
   # - the pointer hides on any key press and comes back when the mouse moves
@@ -124,17 +121,6 @@ let
         Mod+Shift+J     { move-column-right; }
         Mod+Shift+K     { move-column-left; }'
     cat >> config.kdl <<'EOF'
-
-    // added (home/niri.nix): blur the wallpaper behind alacritty, which is 90%
-    // opaque (home/alacritty.nix). Stock blur settings; xray, the default, blurs
-    // only the wallpaper, not the windows below
-    window-rule {
-        match app-id="^Alacritty$"
-
-        background-effect {
-            blur true
-        }
-    }
 
     // added (home/niri.nix): the overview backdrop in the background of
     // Neovim's dark palette, as alacritty and wmenu (stock #262626)
