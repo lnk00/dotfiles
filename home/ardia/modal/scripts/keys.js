@@ -304,7 +304,7 @@
       return { label: names[i], el, node };
     });
     document.documentElement.append(host);
-    hints = { host, items, typed: "", newTab };
+    hints = { host, items, typed: "", newTab, width: innerWidth, height: innerHeight };
   }
 
   function hideHints() {
@@ -395,10 +395,15 @@
     filterHints();
   }
 
-  // labels sit where things were: gone once the page moves
-  window.addEventListener("scroll", hideHints, { passive: true });
-  window.addEventListener("resize", hideHints);
+  // labels sit where things were: gone once you scroll or click, or the window
+  // changes size. Not on scrolls the page makes by itself: while it loads, the
+  // browser shifts it to keep the view still, and that would close them
+  window.addEventListener("wheel", hideHints, { passive: true, capture: true });
+  window.addEventListener("touchmove", hideHints, { passive: true, capture: true });
   window.addEventListener("mousedown", hideHints, true);
+  window.addEventListener("resize", () => {
+    if (hints && (innerWidth !== hints.width || innerHeight !== hints.height)) hideHints();
+  });
 
   // ---- normal mode ----
 
