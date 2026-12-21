@@ -11,6 +11,7 @@
     ./passwords.nix
     ./record.nix
     ./mako.nix
+    ./ardia.nix
   ];
 
   home.stateVersion = "26.05";
@@ -22,8 +23,6 @@
     warpd
     # wl-paste on PATH: Claude Code reads pasted images through it
     wl-clipboard
-    # the browser (Chromium), from its own flake (flake.nix); ardia-cli drives it
-    ardia
   ];
 
   xdg.mimeApps.enable = true;

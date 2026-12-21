@@ -1,0 +1,23 @@
+{
+  "manifest": 3,
+  "id": "modal",
+  "name": "Modal Keys",
+  "version": "0.1.0",
+  "description": "qutebrowser-style normal and insert modes: o, O, T, J/K, H/L, d/u, r, j/k, gg/G, Ctrl+d/u, i and Esc.",
+  "main": "main.js",
+  "capabilities": {
+    "process": ["ardia-cli"],
+    "scripts": ["*://*/*"]
+  },
+  "contributes": {
+    "scripts": [
+      {
+        "id": "keys",
+        "matches": ["*://*/*"],
+        "js": ["scripts/keys.js"],
+        "runAt": "document_start",
+        "world": "ISOLATED"
+      }
+    ]
+  }
+}
