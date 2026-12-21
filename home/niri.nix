@@ -14,12 +14,16 @@ let
   # - new windows open 70% wide: stock 50% plus two presses of Super+l (+10%)
   # - no focus ring; a 2 px border instead (stock 4), one grey for every window,
   #   focused or not: #4f5258 from Neovim's dark palette (home/alacritty.nix)
+  # - rounded windows, 16 px: Ardia's own window radius (DEFAULT_WINDOW_CORNER_RADIUS
+  #   in its source). Stock example rule, turned on: niri clips each window to
+  #   the radius and rounds its border, as Ardia draws square corners whenever
+  #   niri says it is tiled
   # - the wallpaper above, drawn by swaybg (niri has no wallpaper of its own),
   #   and niri's blur behind alacritty (90% opaque, home/alacritty.nix): a window
   #   rule, as alacritty only asks for blur through KDE's protocol, which niri
   #   doesn't speak
   # - no waybar at startup (there is no bar), and windows are asked to leave out
-  #   their own title bar (prefer-no-csd), which alacritty and qutebrowser draw
+  #   their own title bar (prefer-no-csd), which alacritty draws
   # - the pointer hides on any key press and comes back when the mouse moves
   #   (hide-when-typing; stock: always shown). niri has no action to toggle it
   # - Adwaita cursors (stock theme "default" isn't installed: niri fell back to
@@ -64,6 +68,11 @@ let
             width 2
             active-color "#4f5258"
             inactive-color "#4f5258"' \
+      --replace-fail '/-window-rule {
+        geometry-corner-radius 12' '// changed (home/niri.nix): on, 16 px as Ardia rounds its own windows
+    // (stock: commented out, 12 px)
+    window-rule {
+        geometry-corner-radius 16' \
       --replace-fail 'spawn-at-startup "waybar"' '// changed (home/niri.nix): no bar
     // spawn-at-startup "waybar"
 
