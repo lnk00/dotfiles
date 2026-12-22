@@ -9,6 +9,7 @@
   "scrollbar": "never",
   "crt_power_off": true,
   "confirm_close": "never",
+  "close_empty_sessions": false,
   "font_size": 14,
   "ui_font_size": 14,
   "font_family": "JetBrains Mono",
