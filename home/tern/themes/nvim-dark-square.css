@@ -1,9 +1,58 @@
 @import "nvim-dark";
 
 /* nvim-dark (the omp scheme beside it, imported with `tern themes import`)
-   with square panes. Tern has no setting for their corners: --tn-card-r is
-   the pane cards' radius, at least 10px from the window's. A theme's rules
-   count as !important, so this one beats Tern's own */
+   with square corners everywhere. Tern has no setting for them, and writes
+   most radii out. A theme's rules count as !important, so these beat Tern's
+   own. --tn-card-r is the pane cards' radius, the others the controls' and
+   rows', which ::before and ::after boxes read too */
 :root {
 	--tn-card-r: 0px;
+	--row-r: 0px;
+	--ctl-r: 0px;
+	--ctl-r-sm: 0px;
+	--ctl-r-touch: 0px;
+}
+
+/* every element but those that are circles by nature: status dots, rings,
+   spinners, avatars, radio buttons, Carly's orb. Their classes are the ones
+   Tern 1.0.2 rounds to 50%, spelled out because its [class*=] matches nothing.
+   Not every ::before and ::after: many are status dots, so the boxes among
+   them are named */
+:not(
+	.at-ring, .av, .av-dot, .av-img, .avatar, .bd-ring, .cb-avatar, .cb-ring,
+	.cv-dot, .cv-pal-dot, .cv-pal-ring, .cv-styler-dot, .cy-blob, .cy-horizon,
+	.cy-orb, .cy-sphere, .cy-spin, .da-dirty-dot, .da-meta-spin, .da-spinner,
+	.da-srow-dot, .dot, .dt-au-dot, .dt-rec-dot, .dt-st-live, .dw-av, .ed-dirty,
+	.end, .fl-live, .fl-ring, .ft-dot, .ft-st, .gh-av, .gh-rs-pending,
+	.gh-skel-dot, .gh-spin, .gl-skel-dot, .gp-ering, .gp-spin, .hollow, .hp-av,
+	.kg-end-dot, .kg-spin, .ki-spin, .kit-pager-dot, .lk-busy, .lk-ring, .mark,
+	.nb-chip-dot, .nb-dot, .nb-pc-dot, .nb-toc-live, .pa-dot, .pd, .pe-dot,
+	.pf-dot, .pk-cd, .pk-cdot, .pk-dot, .pk-node, .ps-dot, .pw-live, .pwt-live,
+	.q-dot, .q-pip, .radio, .ring, .sc-ring, .sdot, .sf-agent-g, .sf-avatar,
+	.sf-ck-g, .sf-menu-dot, .sf-orbit, .sf-otp-dot, .sf-spinner, .sf-split-dot,
+	.sf-step-ring, .sf-tbl-dot, .sf-trace-spin, .sk-av, .sk-dot, .spin, .sq-dot,
+	.sq-pl-dot, .sq-pl-ring, .sq-pr-dot, .sq-ring, .sq-x-dot, .sq-x-live,
+	.sqq-pchip-dot, .sqq-pr-dot, .tl, .tn-dirty, .tn-hp-av, .tn-peer-av,
+	.tn-perf-dot, .tn-pip-dot, .tn-pl-dot, .tn-rec-dot, .tn-sh, .tn-sw-dot,
+	.tn-tc, .tn-wp-orb, .tn-wp-ring, .wg-agents-dot, .wg-git-dot, .wg-lines-dot,
+	.wg-memory-dot, .wg-status-dot, .wgc-agents-dot, .wgc-clock-dot,
+	.wgc-git-dot, .wgc-memory-dot, .wgc-status-dot,
+	.sf-el[role='radio'],
+	:is(.av, .avatar, .sf-avatar, .cb-avatar) *,
+	:is(.sev, .sf-dots, .sf-orbit, .tn-pg-dots, .tn-an-dot) i,
+	.cb-typing span
+),
+.tn-drop::before,
+.pf-row::before,
+.kit-web-tab::before {
+	border-radius: 0;
+}
+
+/* the command palette, and the theme and other pickers drawn in its box:
+   opaque, not glass, with the fill Tern gives it under Increase Contrast.
+   filter is the blur it fades out with */
+.cmdk {
+	background: var(--bg-6);
+	backdrop-filter: none;
+	filter: none;
 }
