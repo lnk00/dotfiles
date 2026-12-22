@@ -104,7 +104,8 @@
     __git_complete ga _git_add
 
     # gwt <branch>: the branch in its own worktree next to the main repo, at
-    # ../<repo>.<branch> (a / in the name becomes -), and alacritty opens in it.
+    # ../<repo>.<branch> (a / in the name becomes -), and a shell opens in it: a
+    # new tab when run in Tern, else alacritty.
     # The branch keeps the name as typed. An existing branch, local or on origin,
     # is checked out; any other name is a new branch from the current commit.
     # The main repo's untracked env and dev shell files, which git leaves out, are
@@ -140,7 +141,11 @@
         git -C "$main" ls-files -z --others --ignored --exclude-standard --directory
         git -C "$main" ls-files -z --others --exclude-standard
       )
-      setsid -f alacritty --working-directory "$dir" > /dev/null 2>&1
+      if [ -n "$TERN_PANE" ]; then
+        tern new tab --cwd "$dir"
+      else
+        setsid -f alacritty --working-directory "$dir" > /dev/null 2>&1
+      fi
     }
     __git_complete gwt _git_switch
   '';
