@@ -70,9 +70,11 @@
   },
   "keybinds": {
     "ctrl+shift+down": "scroll_line_down",
+    "ctrl+shift+h": "shrink_pane",
     "ctrl+shift+i": "previous_tab",
     "ctrl+shift+j": "next_pane",
     "ctrl+shift+k": "previous_pane",
+    "ctrl+shift+l": "grow_pane",
     "ctrl+shift+o": "plugin.alacritty.open_url",
     "ctrl+shift+q": "close_pane",
     "ctrl+shift+space": "plugin.alacritty.vi_mode",
