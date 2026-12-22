@@ -1,0 +1,14 @@
+# a terminal's output, then vi mode: its scrollback in the editor over the
+# pane, the caret on the last line; vi mode again: the terminal is back
+size 1200 800
+ready
+run "seq 1 300"
+expect "300"
+palette "Vi mode: scrollback"
+key Enter
+wait 1500
+shot editor
+palette "Vi mode: scrollback"
+key Enter
+wait 600
+shot back

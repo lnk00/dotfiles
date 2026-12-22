@@ -1,0 +1,71 @@
+{
+  "theme_dark": "nvim-dark",
+  "cursor": {
+    "programs": true,
+    "smooth_blink": true,
+    "trail": "warp",
+    "pulse": "ripple"
+  },
+  "scrollbar": "never",
+  "crt_power_off": true,
+  "font_size": 14,
+  "ui_font_size": 14,
+  "font_family": "JetBrains Mono",
+  "font_family_bold": "JetBrains Mono",
+  "font_family_italic": "JetBrains Mono",
+  "font_family_bold_italic": "JetBrains Mono",
+  "ui_font": "JetBrains Mono",
+  "code_font": "JetBrains Mono",
+  "system_title_bar": true,
+  "widgets": [
+    {
+      "id": "cwd"
+    },
+    {
+      "id": "git"
+    },
+    {
+      "id": "lsp"
+    },
+    {
+      "id": "cpu"
+    },
+    {
+      "id": "memory"
+    },
+    {
+      "id": "gpu"
+    },
+    {
+      "id": "disk"
+    },
+    {
+      "id": "network"
+    }
+  ],
+  "material": "Solid",
+  "opacity": 100,
+  "pane_gap": 0,
+  "edge_gap": 8,
+  "native_prompt": false,
+  "files": {
+    "font_size": 14,
+    "line_number_mode": "relative",
+    "render_whitespace": "none",
+    "git_blame_inline": true,
+    "format_on_save": true,
+    "edit_predictions": true,
+    "vim_mode": true
+  },
+  "git": {
+    "sign_commits_by_default": true,
+    "show_commit_author": true
+  },
+  "agents": {
+    "auto_acp": true
+  },
+  "keybinds": {
+    "ctrl+shift+space": "plugin.alacritty.vi_mode",
+    "ctrl+shift+o": "plugin.alacritty.open_url"
+  }
+}

@@ -12,6 +12,7 @@
     ./record.nix
     ./mako.nix
     ./ardia.nix
+    ./tern.nix
   ];
 
   home.stateVersion = "26.05";

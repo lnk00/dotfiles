@@ -93,6 +93,13 @@ in
     pinentryPackage = pkgs.pinentry-tty;
   };
 
+  # a loader at /lib64/ld-linux-x86-64.so.2 for prebuilt Linux binaries: Tern
+  # (home/tern.nix) downloads omp, ovnfs and ABKit into ~/.local/share/tern and
+  # keeps them updated itself (palette: Install omp / ovnfs / ABKit). omp and
+  # ABKit need glibc and libstdc++ only, both in nix-ld's default libraries;
+  # ovnfs is static
+  programs.nix-ld.enable = true;
+
   # its udev rule hands the Keebart 3w6's hidraw nodes (serial vial:f64c2b3c) to the seat user
   services.udev.packages = [ vial ];
 

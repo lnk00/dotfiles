@@ -1,0 +1,10 @@
+# URLs printed in a terminal, then the command from the palette: the picker
+# lists them, the lowest line first, each once, trailing punctuation off
+size 1200 800
+ready
+run "printf 'see https://example.com/a, (http://b.org/x_(y)) and mailto:me@x.io.\nnot a url: foo:bar git@github.com:x/y\nhttps://example.com/a again, then https://example.com/page?q=1#top\n'"
+expect "again"
+palette "Open URL on screen"
+key Enter
+wait 400
+shot picker
