@@ -1,0 +1,25 @@
+niri PR #4918 (merged upstream 2026-12-17, not in v26.04): clear the unmap
+snapshot on subsurface commits. Ardia draws the page in a subsurface; when a
+child subsurface (a popup) is destroyed, niri 26.04 keeps showing a frozen
+snapshot of the page until the main window commits again (e.g. on refocus).
+https://github.com/niri-wm/niri/pull/4918
+
+diff --git a/src/handlers/compositor.rs b/src/handlers/compositor.rs
+index aba1509e27..379e824ada 100644
+--- a/src/handlers/compositor.rs
++++ b/src/handlers/compositor.rs
+@@ -383,6 +383,14 @@ impl CompositorHandler for State {
+                 .window_mru_ui
+                 .update_window(&self.niri.layout, mapped.id());
+             self.niri.layout.update_window(&window, None);
++
++            // We may have an unmap snapshot stored if a toplevel destroyed a subsurface before.
++            // A mapped desync subsurface commit indicates that the toplevel is not unmapping yet.
++            // Clear the unmap snapshot to release the wl_buffers stored in it.
++            if is_mapped(surface) {
++                self.niri.layout.clear_unmap_snapshot(&window);
++            }
++
+             if let Some(output) = output {
+                 self.niri.queue_redraw(&output);
+                 self.niri.queue_redraw_mru_output();

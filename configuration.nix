@@ -103,9 +103,14 @@ in
       # Wayland (only the client under the pointer may). This patch: niri doesn't
       # draw the cursor while the last pointer event came from a virtual pointer
       # (warpd's moves, clicks, scrolls); moving the real mouse shows it again.
-      # Built from source, no cache hit; delete these lines to go back to stock
+      # Built from source, no cache hit; delete these lines to go back to stock.
+      # Second patch: upstream fix (niri PR #4918, after v26.04) for Ardia's page
+      # freezing until refocus after a popup closes; drop it once niri > 26.04
       niri = prev.niri.overrideAttrs (old: {
-        patches = (old.patches or [ ]) ++ [ ./niri-hide-virtual-pointer.patch ];
+        patches = (old.patches or [ ]) ++ [
+          ./niri-hide-virtual-pointer.patch
+          ./niri-clear-unmap-snapshot.patch
+        ];
       });
     })
     (final: prev: {
