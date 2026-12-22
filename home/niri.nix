@@ -13,15 +13,15 @@ let
   # - the focused column is always centred (stock: never)
   # - new windows open 70% wide: stock 50% plus two presses of Super+l (+10%)
   # - no focus ring; a 2 px border instead (stock 4), one grey for every window,
-  #   focused or not: #4f5258 from Neovim's dark palette (home/alacritty.nix)
+  #   focused or not: #4f5258 from Neovim's dark palette, as Tern's theme
   # - the wallpaper above, drawn by swaybg (niri has no wallpaper of its own)
   # - no waybar at startup (there is no bar), and windows are asked to leave out
-  #   their own title bar (prefer-no-csd), which alacritty draws
+  #   their own title bar (prefer-no-csd)
   # - the pointer hides on any key press and comes back when the mouse moves
   #   (hide-when-typing; stock: always shown). niri has no action to toggle it
   # - Adwaita cursors (stock theme "default" isn't installed: niri fell back to
   #   one built-in arrow for every shape)
-  # - keys, added at the top of binds: Super+Return alacritty, Super+p wmenu-run
+  # - keys, added at the top of binds: Super+Return Tern, Super+p wmenu-run
   #   (stock Super+d: fuzzel), Super+v clipboard, Super+Shift+p passwords,
   #   Super+s / Super+Shift+s niri's screenshot of the screen / of a region,
   #   Super+Ctrl+s / Super+Ctrl+Shift+s record, Super+m warpd. The stock binds of
@@ -79,8 +79,8 @@ let
       --replace-fail '    Mod+D hotkey-overlay-title="Run an Application: fuzzel" { spawn "fuzzel"; }
         Super+Alt+L hotkey-overlay-title="Lock the Screen: swaylock" { spawn "swaylock"; }' \
         '    // added (home/niri.nix), in place of Mod+D fuzzel and Super+Alt+L swaylock
-        Mod+Return { spawn "alacritty"; }
-        // wmenu-run in the Neovim dark colours of alacritty (wmenu has no config file):
+        Mod+Return { spawn "tern"; }
+        // wmenu-run in the Neovim dark colours of Tern (wmenu has no config file):
         // text #e0e2ea on #14161b, prompt and selection dark on light blue #a6dbff
         Mod+P hotkey-overlay-title="Run a Program: wmenu-run" { spawn "wmenu-run" "-N" "14161b" "-n" "e0e2ea" "-M" "a6dbff" "-m" "14161b" "-S" "a6dbff" "-s" "14161b"; }
         // clipboard history (home/menus.nix), Bitwarden passwords (home/passwords.nix)
@@ -123,7 +123,7 @@ let
     cat >> config.kdl <<'EOF'
 
     // added (home/niri.nix): the overview backdrop in the background of
-    // Neovim's dark palette, as alacritty and wmenu (stock #262626)
+    // Neovim's dark palette, as Tern and wmenu (stock #262626)
     overview {
         backdrop-color "#14161b"
     }

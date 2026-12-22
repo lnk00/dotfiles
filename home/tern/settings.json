@@ -65,7 +65,7 @@
     "vim_mode": true
   },
   "lsp": {
-    "custom_commands": "go=dev-lsp gopls; typescript=dev-lsp typescript-language-server --stdio; typescriptreact=dev-lsp typescript-language-server --stdio; javascript=dev-lsp typescript-language-server --stdio; javascriptreact=dev-lsp typescript-language-server --stdio; css=dev-lsp vscode-css-language-server --stdio; json=dev-lsp vscode-json-language-server --stdio"
+    "custom_commands": "go=dev-lsp gopls; typescript=dev-lsp typescript-language-server --stdio; typescriptreact=dev-lsp typescript-language-server --stdio; javascript=dev-lsp typescript-language-server --stdio; javascriptreact=dev-lsp typescript-language-server --stdio; css=dev-lsp vscode-css-language-server --stdio; json=dev-lsp vscode-json-language-server --stdio; nix=dev-lsp nixd"
   },
   "git": {
     "sign_commits_by_default": true,

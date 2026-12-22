@@ -12,7 +12,7 @@ let
   '';
 
   # what cliphist (below) has recorded, newest first; the pick goes back on the
-  # clipboard, to paste as usual (Ctrl+Shift+v in alacritty)
+  # clipboard, to paste as usual (Ctrl+Shift+v in Tern)
   clipboard = pkgs.writeShellApplication {
     name = "clipboard";
     runtimeInputs = with pkgs; [ wmenu cliphist wl-clipboard ];
@@ -22,10 +22,11 @@ let
     '';
   };
 
-  # a git repository under ~/Projects, or /etc/nixos; alacritty opens in it
+  # a git repository under ~/Projects, or /etc/nixos; a Tern window opens in it
+  # (tern from PATH: home/tern.nix)
   projects = pkgs.writeShellApplication {
     name = "projects";
-    runtimeInputs = with pkgs; [ coreutils findutils gnused wmenu alacritty ];
+    runtimeInputs = with pkgs; [ coreutils findutils gnused wmenu ];
     text = menu + ''
       root=$HOME/Projects
       dir=$( { find "$root" -maxdepth 3 -name .git -printf '%h\n' 2>/dev/null \
@@ -36,7 +37,7 @@ let
         *) path=$root/$dir ;;
       esac
       [ -d "$path" ] || exit 0
-      exec alacritty --working-directory "$path"
+      exec tern "$path"
     '';
   };
 
@@ -44,12 +45,12 @@ let
   # name and then the address (or just the address); # starts a comment. A pick
   # opens in Ardia. "add bookmark" saves the address on the clipboard (Ctrl+L,
   # Ctrl+C in Ardia copies the page's) under a name you type; "edit bookmarks"
-  # opens the file in nvim, to rename or delete. Anything typed that matches
+  # opens the file in Tern, to rename or delete. Anything typed that matches
   # nothing opens as an address (with :// or a dot and no space, as qutebrowser
   # did; localhost over plain http), else as a Google search
   bookmarks = pkgs.writeShellApplication {
     name = "bookmarks";
-    runtimeInputs = with pkgs; [ coreutils gnugrep jq wmenu wl-clipboard alacritty ardia ];
+    runtimeInputs = with pkgs; [ coreutils gnugrep jq wmenu wl-clipboard ardia ];
     text = menu + ''
       file=''${XDG_CONFIG_HOME:-$HOME/.config}/bookmarks
       if [ ! -e "$file" ]; then
@@ -60,7 +61,7 @@ let
                   echo 'edit bookmarks'; } | menu -p bookmark) || exit 0
       case $choice in
         'edit bookmarks')
-          exec alacritty -e nvim "$file" ;;
+          exec tern "$file" ;;
         'add bookmark')
           url=$(wl-paste --no-newline 2>/dev/null || true)
           if ! [[ $url =~ ^[a-z]+://[^[:space:]]+$ ]]; then

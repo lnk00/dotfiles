@@ -18,7 +18,8 @@
       ];
     };
 
-    # `dev` here: nixd, the Nix language server, for nvim (home/nvim/init.lua)
+    # `dev` here: nixd, the Nix language server, for Tern (lsp.custom_commands in
+    # home/tern/settings.json)
     devShells.x86_64-linux.default = nixpkgs.legacyPackages.x86_64-linux.mkShell {
       packages = [ nixpkgs.legacyPackages.x86_64-linux.nixd ];
     };

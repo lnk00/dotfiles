@@ -46,7 +46,7 @@ in
 
   # main's prompt before 2026-12-05 (git 0fcfd4f): the directory, the git
   # branch, "*" on a dirty tree, ❄ in a nix shell, then ❯ (red after a failed
-  # command). Only ANSI colour names, so it follows alacritty's palette.
+  # command). Only ANSI colour names, so it follows the terminal's palette.
   # ❄ replaces the Nerd Font NixOS logo: no Nerd Font is installed any more
   programs.starship = {
     enable = true;
@@ -104,12 +104,7 @@ in
     # `up` errors unless every non-default flag is repeated
     shellAliases.ts = "sudo tailscale up --operator=lnk0 --accept-routes";
     shellAliases.now = "date '+%A %-d %B %Y, %H:%M'";
-    shellAliases.e = "nvim";
-    # the current directory in oil (home/nvim.nix)
-    shellAliases.f = "nvim .";
-    # revdiff (git.nix): diff, diff --staged, diff main, diff HEAD~1 HEAD.
-    # Two plain files: \diff a b (coreutils) or git diff --no-index a b (delta)
-    shellAliases.diff = "revdiff";
+    shellAliases.e = "tern open";
     # piped or redirected, bat prints plain text like cat; \cat is coreutils
     shellAliases.cat = "bat";
   };

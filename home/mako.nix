@@ -1,14 +1,14 @@
 { ... }:
 
 {
-  # notifications: the REC indicator of home/record.nix, the thumbnail of
-  # home/screenshot.nix, and any other app that sends one. D-Bus-activated on the
+  # notifications: the REC indicator of home/record.nix, the thumbnail of niri's
+  # screenshots, and any other app that sends one. D-Bus-activated on the
   # first notification (niri-session exports WAYLAND_DISPLAY), nothing to autostart.
   # Stock mako except:
   services.mako = {
     enable = true;
     settings = {
-      # the Neovim dark colours of alacritty, niri and wmenu: text #e0e2ea on
+      # the Neovim dark colours of Tern, niri and wmenu: text #e0e2ea on
       # #14161b, light blue #a6dbff border (stock: white on dark blue)
       background-color = "#14161b";
       text-color = "#e0e2ea";

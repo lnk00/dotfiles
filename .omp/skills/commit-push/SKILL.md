@@ -28,7 +28,7 @@ print(await sh("cd /etc/nixos && git status -sb && git log -5 --format='%h %s%n%
 
 - Subject: `<area>: <what changes for the user>`, lower case after the colon, no
   final period. The area is the program or module: `tern`, `git`, `niri`, `shell`,
-  `ardia modal`; two are joined as `niri, alacritty`.
+  `ardia modal`; two are joined as `niri, tern`.
   - `git: gwt opens a tab when run in Tern`
   - `tern: unbind Ctrl+Shift+W`
 - Body: why, and what isn't obvious from the diff, in short plain sentences

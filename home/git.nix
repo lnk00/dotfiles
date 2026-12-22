@@ -24,58 +24,6 @@
     ignores = [ ".claude/worktrees/" ];
   };
 
-  # delta pages git's diffs (diff, log -p, show, blame, add -p): syntax colours,
-  # line numbers, and in less n/N jump to the next/previous file
-  programs.delta = {
-    enable = true;
-    enableGitIntegration = true;
-    options = {
-      navigate = true;
-      line-numbers = true;
-      # syntax colours from the terminal's own 16 (alacritty: Neovim's dark
-      # palette), not a theme of delta's (stock: Monokai Extended on dark)
-      syntax-theme = "ansi";
-    };
-  };
-
-  # revdiff: review a diff in a file tree (n/p file, [ ] hunk, Space reviewed,
-  # F unreviewed only, q quit): revdiff, revdiff --staged, revdiff main,
-  # revdiff HEAD~1 HEAD, --untracked for new files
-  home.packages = [ pkgs.revdiff ];
-  # stock but for compact mode (Shift+C still toggles it) and the theme:
-  # revdiff has no Neovim one, so this is Neovim's dark palette (as alacritty,
-  # home/alacritty.nix) in revdiff's theme format, with Neovim's own diff
-  # backgrounds (DiffAdd, DiffDelete); the rest of the background is the
-  # terminal's. Syntax: chroma has no Neovim style, nord is the nearest
-  # (pastel green strings, cyan functions)
-  xdg.configFile."revdiff/config".text = ''
-    theme = nvim-dark
-    compact = true
-  '';
-  xdg.configFile."revdiff/themes/nvim-dark".text = ''
-    # name: nvim-dark
-    # description: Neovim's default dark palette, terminal background
-    chroma-style = nord
-    color-accent = #a6dbff
-    color-border = #4f5258
-    color-normal = #e0e2ea
-    color-muted = #9b9ea4
-    color-selected-fg = #14161b
-    color-selected-bg = #a6dbff
-    color-annotation = #fce094
-    color-cursor-fg = #a6dbff
-    color-add-fg = #b3f6c0
-    color-add-bg = #005523
-    color-remove-fg = #ffc0b9
-    color-remove-bg = #590008
-    color-modify-fg = #fce094
-    color-modify-bg = #6b5300
-    color-status-fg = #e0e2ea
-    color-status-bg = #4f5258
-    color-search-fg = #14161b
-    color-search-bg = #fce094
-  '';
-
   # the git commands of ~/.bash_history used 10 times or more (2026-12-11)
   programs.bash.shellAliases = {
     gs = "git status";
@@ -104,8 +52,8 @@
     __git_complete ga _git_add
 
     # gwt <branch>: the branch in its own worktree next to the main repo, at
-    # ../<repo>.<branch> (a / in the name becomes -), and a shell opens in it: a
-    # new tab when run in Tern, else alacritty.
+    # ../<repo>.<branch> (a / in the name becomes -), and a shell opens in it, in
+    # a new Tern tab.
     # The branch keeps the name as typed. An existing branch, local or on origin,
     # is checked out; any other name is a new branch from the current commit.
     # The main repo's untracked env and dev shell files, which git leaves out, are
@@ -141,11 +89,7 @@
         git -C "$main" ls-files -z --others --ignored --exclude-standard --directory
         git -C "$main" ls-files -z --others --exclude-standard
       )
-      if [ -n "$TERN_PANE" ]; then
-        tern new tab --cwd "$dir"
-      else
-        setsid -f alacritty --working-directory "$dir" > /dev/null 2>&1
-      fi
+      tern new tab --cwd "$dir"
     }
     __git_complete gwt _git_switch
   '';

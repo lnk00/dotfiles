@@ -5,8 +5,6 @@
     ./shell.nix
     ./git.nix
     ./niri.nix
-    ./alacritty.nix
-    ./nvim.nix
     ./menus.nix
     ./passwords.nix
     ./record.nix
@@ -19,7 +17,8 @@
 
   home.packages = with pkgs; [
     ripgrep
-    pfetch
+    # a spare terminal, stock, for when Tern (tern.nix) won't start: foot from Super+p
+    foot
     # keyboard mouse, Super+m (home/niri.nix)
     warpd
     # wl-paste on PATH: Claude Code reads pasted images through it
@@ -28,7 +27,7 @@
 
   xdg.mimeApps.enable = true;
   # Ardia is the browser: web links and pages from xdg-open, and screen recordings
-  # (home/record.nix, gx in oil), as it plays h264 and is the only video player here
+  # (home/record.nix), as it plays h264 and is the only video player here
   xdg.mimeApps.defaultApplications = {
     "x-scheme-handler/claude-cli" = "claude-code-url-handler.desktop";
     "text/html" = "ardia.desktop";

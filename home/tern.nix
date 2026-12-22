@@ -40,6 +40,13 @@ in
 {
   home.packages = [ tern ];
 
+  # commit messages and the like open in a file block; closing it returns to the
+  # program. Where Tern won't start (a tty), nano is there: EDITOR=nano git commit
+  home.sessionVariables = {
+    EDITOR = "tern open --wait";
+    VISUAL = "tern open --wait";
+  };
+
   # Alacritty's Ctrl+Shift+O and Ctrl+Shift+Space as a plugin of my own
   # (tern/alacritty): URL and file hints and vi mode. `tern plugin test home/tern/alacritty`
   # runs its scenarios
