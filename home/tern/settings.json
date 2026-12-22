@@ -85,6 +85,7 @@
     "ctrl+shift+q": "close_pane",
     "ctrl+shift+space": "plugin.alacritty.vi_mode",
     "ctrl+shift+u": "next_tab",
-    "ctrl+shift+up": "scroll_line_up"
+    "ctrl+shift+up": "scroll_line_up",
+    "ctrl+shift+w": "unbind"
   }
 }
