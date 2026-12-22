@@ -17,6 +17,7 @@
   "ui_font": "JetBrains Mono",
   "code_font": "JetBrains Mono",
   "system_title_bar": true,
+  "unfocused_dim": 0,
   "widgets": [
     {
       "id": "cwd"
@@ -46,7 +47,6 @@
   "material": "Solid",
   "opacity": 100,
   "pane_gap": 8,
-  "unfocused_dim": 0,
   "edge_gap": 8,
   "native_prompt": false,
   "files": {
