@@ -70,6 +70,9 @@
     "auto_acp": true
   },
   "keybinds": {
+    "ctrl+alt+shift+/": "search_project",
+    "ctrl+alt+shift+f": "open_file",
+    "ctrl+shift+/": "find",
     "ctrl+shift+down": "scroll_line_down",
     "ctrl+shift+h": "shrink_pane",
     "ctrl+shift+i": "previous_tab",
