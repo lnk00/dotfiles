@@ -64,7 +64,8 @@
   },
   "git": {
     "sign_commits_by_default": true,
-    "show_commit_author": true
+    "show_commit_author": true,
+    "path_tree": true
   },
   "agents": {
     "auto_acp": true
