@@ -41,7 +41,7 @@ in
   home.packages = [ tern ];
 
   # Alacritty's Ctrl+Shift+O and Ctrl+Shift+Space as a plugin of my own
-  # (tern/alacritty): URL hints and vi mode. `tern plugin test home/tern/alacritty`
+  # (tern/alacritty): URL and file hints and vi mode. `tern plugin test home/tern/alacritty`
   # runs its scenarios
   xdg.configFile."tern/plugins/alacritty".source = ./tern/alacritty;
 

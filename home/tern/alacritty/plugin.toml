@@ -1,7 +1,7 @@
 schema = 1
 id = "alacritty"
 name = "Alacritty keys"
-version = "0.2.0"
-description = "Alacritty's Ctrl+Shift+O URL hints and Ctrl+Shift+Space vi mode."
+version = "0.3.0"
+description = "Alacritty's Ctrl+Shift+O hints, for URLs and files, and Ctrl+Shift+Space vi mode."
 icon = "keyboard"
 window = "window.luau"

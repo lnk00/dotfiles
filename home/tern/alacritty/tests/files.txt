@@ -1,0 +1,16 @@
+# files printed in a terminal, from a subfolder of a git repo: the picker lists
+# those that exist, with their line, from the folder or the repo's root; not
+# folders, not missing files, not a URL's path. Then Enter opens the lowest,
+# a.ts at line 80
+size 1200 800
+ready
+run "rm -rf /tmp/tern-files && mkdir -p /tmp/tern-files/.git '/tmp/tern-files/sub/app/[id]' && cd /tmp/tern-files/sub && seq 1 99 | tee a.ts ../root.ts 'app/[id]/page.tsx' >/dev/null"
+run "printf '%s\n' './a.ts:12:5: error' 'a.ts(7,3): error TS1' 'a.ts:9:const x = 1' '+++ b/root.ts' 'see (app/[id]/page.tsx:3), --config=../root.ts.' '[a.ts:30] {a.ts:31}' '/tmp/tern-files/root.ts:4' 'missing.ts app /tmp/tern-files ../ https://x.io/a.ts' '└── a.ts:80' 'last' > out; clear; cat out"
+expect "last"
+palette "Open URL or file on screen"
+key Enter
+wait 400
+shot files
+key Enter
+wait 1500
+shot opened
