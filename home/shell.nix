@@ -26,10 +26,23 @@ let
       exit 1
     '';
   };
+
+  # dev-lsp SERVER [ARGS]: a language server from that devshell, for an editor
+  # that talks to it over stdio (Tern's lsp.custom_commands). nix develop runs
+  # the shellHook first: its echo goes to stderr, not into the LSP stream
+  dev-lsp = pkgs.writeShellApplication {
+    name = "dev-lsp";
+    runtimeInputs = [ dev ];
+    text = ''
+      exec 3>&1 1>&2
+      # shellcheck disable=SC2016
+      exec dev --command sh -c 'exec "$@" >&3 3>&-' dev-lsp "$@"
+    '';
+  };
 in
 {
   # bat for the cat alias below
-  home.packages = [ dev pkgs.bat ];
+  home.packages = [ dev dev-lsp pkgs.bat ];
 
   # main's prompt before 2026-12-05 (git 0fcfd4f): the directory, the git
   # branch, "*" on a dirty tree, ❄ in a nix shell, then ❯ (red after a failed
