@@ -45,7 +45,8 @@ in
   # runs its scenarios
   xdg.configFile."tern/plugins/alacritty".source = ./tern/alacritty;
 
-  # Ctrl+Shift+E focuses the file tree it opens, a plugin the same way (tern/files)
+  # Ctrl+Shift+E focuses the file tree it opens and folder blocks open as a list,
+  # a plugin the same way (tern/files)
   xdg.configFile."tern/plugins/files".source = ./tern/files;
 
   # settings.json (only what differs from Tern's defaults) is tern/settings.json

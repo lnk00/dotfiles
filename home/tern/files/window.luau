@@ -7,6 +7,10 @@
 -- An override rather than a key in settings.json, as every way to run Show/hide
 -- files is meant.
 
+-- Folder blocks open as a list: Tern always starts them as a grid, with no
+-- setting for it. Only new blocks: a restored one doesn't fire pane_created, so
+-- it keeps the view it was left in.
+
 -- plugins can't ask where the focus is; Select all is off in the tree
 local function in_block(cx): boolean
 	return cx.actions:describe("select_all").available
@@ -23,4 +27,23 @@ tern.override("files", function(cx)
 		end)
 	end
 	return true
+end)
+
+tern.on("pane_created", function(ev, cx)
+	local pane = cx.session:pane(ev.pane)
+	-- `explorer mode` takes no pane, only the focused block
+	if not pane or pane.kind ~= "files" or cx.session:focused() ~= ev.pane then
+		return
+	end
+	-- ctl finds the window by TERN_WINDOW_KEY, which Tern sets, and the daemon
+	-- by its socket, which it leaves empty outside panes
+	local socket = (tern.getenv("XDG_RUNTIME_DIR") or "") .. "/tern/daemon.sock"
+	tern.process.run({ "tern", "ctl", "explorer", "mode", "list" }, {
+		env = { TERN_PANE_SOCKET = socket },
+		timeout_ms = 5000,
+	}, function(result)
+		if result.status ~= 0 then
+			tern.log.warn("folder block left as a grid: " .. result.stdout .. result.stderr)
+		end
+	end)
 end)

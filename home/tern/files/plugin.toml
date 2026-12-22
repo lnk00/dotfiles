@@ -1,7 +1,7 @@
 schema = 1
 id = "files"
-name = "Files focus"
-version = "0.1.0"
-description = "Show/hide files gives the tree the keyboard when it shows it."
+name = "Files"
+version = "0.2.0"
+description = "Show/hide files gives the tree the keyboard when it shows it; folder blocks open as a list."
 icon = "files"
 window = "window.luau"
