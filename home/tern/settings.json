@@ -1,5 +1,5 @@
 {
-  "theme_dark": "nvim-dark",
+  "theme_dark": "nvim-dark-square",
   "cursor": {
     "programs": true,
     "smooth_blink": true,
@@ -45,7 +45,8 @@
   ],
   "material": "Solid",
   "opacity": 100,
-  "pane_gap": 0,
+  "pane_gap": 8,
+  "unfocused_dim": 0,
   "edge_gap": 8,
   "native_prompt": false,
   "files": {
@@ -65,7 +66,14 @@
     "auto_acp": true
   },
   "keybinds": {
+    "ctrl+shift+down": "scroll_line_down",
+    "ctrl+shift+i": "previous_tab",
+    "ctrl+shift+j": "next_pane",
+    "ctrl+shift+k": "previous_pane",
+    "ctrl+shift+o": "plugin.alacritty.open_url",
+    "ctrl+shift+q": "close_pane",
     "ctrl+shift+space": "plugin.alacritty.vi_mode",
-    "ctrl+shift+o": "plugin.alacritty.open_url"
+    "ctrl+shift+u": "next_tab",
+    "ctrl+shift+up": "scroll_line_up"
   }
 }

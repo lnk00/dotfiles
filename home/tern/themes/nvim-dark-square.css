@@ -1,0 +1,9 @@
+@import "nvim-dark";
+
+/* nvim-dark (the omp scheme beside it, imported with `tern themes import`)
+   with square panes. Tern has no setting for their corners: --tn-card-r is
+   the pane cards' radius, at least 10px from the window's. A theme's rules
+   count as !important, so this one beats Tern's own */
+:root {
+	--tn-card-r: 0px;
+}
