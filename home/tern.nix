@@ -45,11 +45,14 @@ in
   # runs its scenarios
   xdg.configFile."tern/plugins/alacritty".source = ./tern/alacritty;
 
+  # Ctrl+Shift+E focuses the file tree it opens, a plugin the same way (tern/files)
+  xdg.configFile."tern/plugins/files".source = ./tern/files;
+
   # settings.json (only what differs from Tern's defaults) is tern/settings.json
   # in this repo, linked where it is rather than copied to the store: Tern's
   # Settings window writes it, and its changes show in git diff. Window sizes
   # and other device state go to ~/.local/state/tern/state.json instead.
-  # Its keybinds run that plugin's two commands
+  # Its keybinds run the alacritty plugin's two commands
   xdg.configFile."tern/settings.json".source =
     config.lib.file.mkOutOfStoreSymlink "/etc/nixos/home/tern/settings.json";
 

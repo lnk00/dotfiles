@@ -1,0 +1,28 @@
+# Show/hide files from a shell: the tree opens focused, the first time in a
+# folder too, hides, opens focused again, and in another folder; open without the
+# focus, it takes it
+size 1000 600
+ready
+plugins run files
+wait 600
+shot 1-first-focused
+plugins run files
+wait 600
+shot 2-hidden
+plugins run files
+wait 600
+shot 3-again-focused
+plugins run files
+wait 600
+run "cd /tmp"
+plugins run files
+wait 600
+shot 4-other-folder-focused
+plugins run files
+wait 600
+files show
+wait 600
+shot 5-shown-unfocused
+plugins run files
+wait 600
+shot 6-focused

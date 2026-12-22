@@ -1,0 +1,7 @@
+schema = 1
+id = "files"
+name = "Files focus"
+version = "0.1.0"
+description = "Show/hide files gives the tree the keyboard when it shows it."
+icon = "files"
+window = "window.luau"
