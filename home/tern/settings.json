@@ -1,5 +1,5 @@
 {
-  "theme": "Light",
+  "theme_dark": "tundra",
   "theme_light": "pearl",
   "cursor": {
     "programs": true,
@@ -70,8 +70,7 @@
   },
   "git": {
     "sign_commits_by_default": true,
-    "show_commit_author": true,
-    "path_tree": true
+    "show_commit_author": true
   },
   "agents": {
     "auto_acp": true
