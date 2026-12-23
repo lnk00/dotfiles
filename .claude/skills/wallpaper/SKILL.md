@@ -9,7 +9,7 @@ A link is previewed on screen, with no edit. `home/niri.nix` changes only when t
 user keeps the image ("keep it", "set", "change the wallpaper to"). Asked for one
 with no link: start at Find.
 
-Run the snippets in the `bash` tool: `jq` is built into it and not installed.
+Run the snippets with bash. They need `jq`, from `home/default.nix`.
 
 ## Preview
 

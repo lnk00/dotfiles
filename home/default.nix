@@ -17,6 +17,8 @@
 
   home.packages = with pkgs; [
     ripgrep
+    # the wallpaper skill (.claude/skills/wallpaper) reads wallhaven's API with it
+    jq
     # a spare terminal, stock, for when Tern (tern.nix) won't start: foot from Super+p
     foot
     # keyboard mouse, Super+m (home/niri.nix)
