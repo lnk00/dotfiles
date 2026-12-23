@@ -60,16 +60,8 @@ in
   # in this repo, linked where it is rather than copied to the store: Tern's
   # Settings window writes it, and its changes show in git diff. Window sizes
   # and other device state go to ~/.local/state/tern/state.json instead.
-  # Its keybinds run the alacritty plugin's two commands
+  # Its keybinds run the alacritty plugin's two commands. The theme is Tern's
+  # built-in pearl, always light
   xdg.configFile."tern/settings.json".source =
     config.lib.file.mkOutOfStoreSymlink "/etc/nixos/home/tern/settings.json";
-
-  # the themes, linked the same way: Tern watches the folder and shows an
-  # edit within a second. nvim-dark-square (the dark theme in settings.json)
-  # is nvim-dark with square panes. Themes `tern themes import` adds land
-  # beside these, unversioned
-  xdg.configFile."tern/themes/nvim-dark.json".source =
-    config.lib.file.mkOutOfStoreSymlink "/etc/nixos/home/tern/themes/nvim-dark.json";
-  xdg.configFile."tern/themes/nvim-dark-square.css".source =
-    config.lib.file.mkOutOfStoreSymlink "/etc/nixos/home/tern/themes/nvim-dark-square.css";
 }

@@ -1,5 +1,6 @@
 {
-  "theme_dark": "nvim-dark-square",
+  "theme": "Light",
+  "theme_light": "pearl",
   "cursor": {
     "programs": true,
     "smooth_blink": true,

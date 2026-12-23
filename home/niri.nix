@@ -13,7 +13,9 @@ let
   # - the focused column is always centred (stock: never)
   # - new windows open 70% wide: stock 50% plus two presses of Super+l (+10%)
   # - no focus ring; a 2 px border instead (stock 4), one grey for every window,
-  #   focused or not: #4f5258 from Neovim's dark palette, as Tern's theme
+  #   focused or not: #a09ca8 from pearl, Tern's light theme
+  # - window corners rounded by 10 px, as Tern's panes in its built-in themes
+  #   (stock: square)
   # - the wallpaper above, drawn by swaybg (niri has no wallpaper of its own)
   # - no waybar at startup (there is no bar), and windows are asked to leave out
   #   their own title bar (prefer-no-csd)
@@ -33,7 +35,7 @@ let
   #   the window below/above in the column, now on Super+Down/Up only;
   #   Super+Shift+j/k the monitor below/above)
   # - the overview backdrop (Super+o, and between workspaces when switching) in
-  #   the background #14161b of Neovim's dark palette (stock #262626)
+  #   the background #f9f9fc of pearl (stock #262626)
   # - render on the 4060 Ti, without the cursor plane (debug, at the end)
   # `niri validate` fails the build if it doesn't parse
   niriConfig = pkgs.runCommand "niri-config.kdl" { nativeBuildInputs = [ pkgs.niri ]; } ''
@@ -55,12 +57,12 @@ let
 
             width 4
             active-color "#ffc87f"
-            inactive-color "#505050"' '        // changed (home/niri.nix): on, one grey #4f5258 for every window,
+            inactive-color "#505050"' '        // changed (home/niri.nix): on, one grey #a09ca8 for every window,
             // focused or not, 2 px wide (stock: off, 4 px, orange focused,
             // grey unfocused)
             width 2
-            active-color "#4f5258"
-            inactive-color "#4f5258"' \
+            active-color "#a09ca8"
+            inactive-color "#a09ca8"' \
       --replace-fail 'spawn-at-startup "waybar"' '// changed (home/niri.nix): no bar
     // spawn-at-startup "waybar"
 
@@ -80,9 +82,9 @@ let
         Super+Alt+L hotkey-overlay-title="Lock the Screen: swaylock" { spawn "swaylock"; }' \
         '    // added (home/niri.nix), in place of Mod+D fuzzel and Super+Alt+L swaylock
         Mod+Return { spawn "tern"; }
-        // wmenu-run in the Neovim dark colours of Tern (wmenu has no config file):
-        // text #e0e2ea on #14161b, prompt and selection dark on light blue #a6dbff
-        Mod+P hotkey-overlay-title="Run a Program: wmenu-run" { spawn "wmenu-run" "-N" "14161b" "-n" "e0e2ea" "-M" "a6dbff" "-m" "14161b" "-S" "a6dbff" "-s" "14161b"; }
+        // wmenu-run in the colours of pearl, the Tern theme (wmenu has no config file):
+        // text #28242c on #f9f9fc, prompt and selection light on blue #5e6e8d
+        Mod+P hotkey-overlay-title="Run a Program: wmenu-run" { spawn "wmenu-run" "-N" "f9f9fc" "-n" "28242c" "-M" "5e6e8d" "-m" "f9f9fc" "-S" "5e6e8d" "-s" "f9f9fc"; }
         // clipboard history (home/menus.nix), Bitwarden passwords (home/passwords.nix)
         Mod+V hotkey-overlay-title="Clipboard History" { spawn "clipboard"; }
         Mod+Shift+P hotkey-overlay-title="Passwords" { spawn "passwords"; }
@@ -123,9 +125,18 @@ let
     cat >> config.kdl <<'EOF'
 
     // added (home/niri.nix): the overview backdrop in the background of
-    // Neovim's dark palette, as Tern and wmenu (stock #262626)
+    // pearl, as Tern and wmenu (stock #262626)
     overview {
-        backdrop-color "#14161b"
+        backdrop-color "#f9f9fc"
+    }
+
+    // added (home/niri.nix): every window with rounded corners, its content cut
+    // to them; the border follows the radius (stock: square). 10 is the radius
+    // of Tern's panes in its built-in themes: max(10px, 16px - edge_gap), with
+    // the edge_gap 8 of home/tern/settings.json
+    window-rule {
+        geometry-corner-radius 10
+        clip-to-geometry true
     }
 
     // added (home/niri.nix): the monitor hangs off the 4060 Ti (01:00.0), but the
@@ -160,10 +171,11 @@ in
 
   xdg.configFile."niri/config.kdl".source = niriConfig;
 
-  # GTK's dialogs dark too, as the rest: the screen-share picker (libadwaita,
-  # reads color-scheme) and the file chooser (GTK 3, reads the theme name)
+  # the system theme, light: apps that ask for the preference and the
+  # screen-share picker (libadwaita) read color-scheme, the file chooser (GTK 3)
+  # the theme name
   dconf.settings."org/gnome/desktop/interface" = {
-    color-scheme = "prefer-dark";
-    gtk-theme = "Adwaita-dark";
+    color-scheme = "prefer-light";
+    gtk-theme = "Adwaita";
   };
 }

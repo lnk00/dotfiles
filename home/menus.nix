@@ -2,12 +2,12 @@
 
 # Small wmenu menus, run by name from wmenu-run (Super+p, then type clipboard,
 # projects, bookmarks or bluetooth). Clipboard history also has its own key,
-# Super+v (home/niri.nix). All four use the Neovim dark colours of Super+p
+# Super+v (home/niri.nix). All four use the pearl colours of Super+p
 let
   # wmenu as Super+p runs it (home/niri.nix), case-insensitive, 15 lines a list
   menu = ''
     menu() {
-      wmenu -i -l 15 -N 14161b -n e0e2ea -M a6dbff -m 14161b -S a6dbff -s 14161b "$@"
+      wmenu -i -l 15 -N f9f9fc -n 28242c -M 5e6e8d -m f9f9fc -S 5e6e8d -s f9f9fc "$@"
     }
   '';
 

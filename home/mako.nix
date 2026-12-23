@@ -8,11 +8,11 @@
   services.mako = {
     enable = true;
     settings = {
-      # the Neovim dark colours of Tern, niri and wmenu: text #e0e2ea on
-      # #14161b, light blue #a6dbff border (stock: white on dark blue)
-      background-color = "#14161b";
-      text-color = "#e0e2ea";
-      border-color = "#a6dbff";
+      # the colours of pearl, Tern's theme, as niri and wmenu: text #28242c on
+      # #f9f9fc, blue #5e6e8d border (stock: white on dark blue)
+      background-color = "#f9f9fc";
+      text-color = "#28242c";
+      border-color = "#5e6e8d";
       # close after 5 s when the app sets no timeout (stock: never, until clicked)
       default-timeout = 5000;
       # room for a screenshot thumbnail (stock: 64)
@@ -21,7 +21,7 @@
       # the REC indicator, and any app that marks a notification critical: red
       # border, and above fullscreen windows (stock layer: top, under them)
       "urgency=critical" = {
-        border-color = "#ffc0b9";
+        border-color = "#9c5c5c";
         layer = "overlay";
       };
     };

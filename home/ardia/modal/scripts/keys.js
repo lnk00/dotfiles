@@ -93,8 +93,9 @@
     scroller().scrollBy({ top: by, behavior: "instant" });
   }
 
-  // the badge for insert mode by i; badge and note in Neovim's dark palette as
-  // mako: text on the background, a green (badge) or red (note) border
+  // the badge for insert mode by i; badge and note in the colours of pearl
+  // (Tern's theme) as mako: text on the background, a green (badge) or red
+  // (note) border
   let badge = null;
   function showBadge(on) {
     if (on && !badge) {
@@ -104,8 +105,8 @@
       label.textContent = "-- INSERT --";
       label.style.cssText =
         "position:fixed;left:8px;bottom:8px;z-index:2147483647;padding:2px 8px;" +
-        "font:12px monospace;color:#e0e2ea;background:#14161b;border-radius:4px;" +
-        "box-shadow:0 0 0 1px #b3f6c0;pointer-events:none";
+        "font:12px monospace;color:#28242c;background:#f9f9fc;border-radius:4px;" +
+        "box-shadow:0 0 0 1px #567556;pointer-events:none";
       root.append(label);
       document.documentElement.append(badge);
     } else if (!on && badge) {
@@ -129,8 +130,8 @@
       const label = document.createElement("div");
       label.style.cssText =
         "position:fixed;left:8px;bottom:32px;z-index:2147483647;padding:2px 8px;" +
-        "font:12px monospace;color:#e0e2ea;background:#14161b;border-radius:4px;" +
-        "box-shadow:0 0 0 1px #ffc0b9;pointer-events:none";
+        "font:12px monospace;color:#28242c;background:#f9f9fc;border-radius:4px;" +
+        "box-shadow:0 0 0 1px #9c5c5c;pointer-events:none";
       root.append(label);
       note.label = label;
       document.documentElement.append(note);
@@ -286,13 +287,13 @@
     const host = document.createElement("div");
     const root = host.attachShadow({ mode: "closed" });
     const style = document.createElement("style");
-    // Neovim's dark palette, as mako and wmenu: text on the background, light
-    // blue border; typed letters muted
+    // the colours of pearl, as mako and wmenu: text on the background, blue
+    // border; typed letters muted
     style.textContent =
       ".hint{position:fixed;z-index:2147483647;padding:0 3px;border-radius:3px;" +
-      "font:bold 12px/16px monospace;text-transform:uppercase;color:#e0e2ea;" +
-      "background:#14161b;box-shadow:0 0 0 1px #a6dbff;pointer-events:none}" +
-      ".typed{color:#9b9ea4}";
+      "font:bold 12px/16px monospace;text-transform:uppercase;color:#28242c;" +
+      "background:#f9f9fc;box-shadow:0 0 0 1px #5e6e8d;pointer-events:none}" +
+      ".typed{color:#a09ca8}";
     root.append(style);
     const names = hintLabels(targets.length);
     const items = targets.map(([el, at], i) => {
