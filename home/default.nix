@@ -23,6 +23,8 @@
     warpd
     # wl-paste on PATH: Claude Code reads pasted images through it
     wl-clipboard
+    bun
+    python3
   ];
 
   xdg.mimeApps.enable = true;
