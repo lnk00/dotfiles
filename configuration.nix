@@ -60,6 +60,9 @@ in
     pulse.enable = true;
   };
 
+  # no text-to-speech: NixOS turns it on with any desktop, 730 MB, most of it voices
+  services.speechd.enable = false;
+
   hardware.bluetooth = {
     enable = true;
     # exposes headset battery level over D-Bus (bluetoothctl info)
