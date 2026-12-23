@@ -1,10 +1,11 @@
 { pkgs, ... }:
 
 let
-  # the wallpaper (wallhaven q2r82d, a classical painting of waves, 2925x1693)
+  # the wallpaper (wallhaven 2y9q6x, Monet's haystacks in lavender mist, close to
+  # the greys of pearl, 3663x2594)
   wallpaper = pkgs.fetchurl {
-    url = "https://w.wallhaven.cc/full/q2/wallhaven-q2r82d.png";
-    hash = "sha256-+vgLVHIa9LjpctbWcsfU/qhvj3XfZLr3rqsaTpG8yQU=";
+    url = "https://w.wallhaven.cc/full/2y/wallhaven-2y9q6x.jpg";
+    hash = "sha256-OMVIuFf/wFwiqF/WkvxFCwLvgKSJ1jWpHJJwdsDt56A=";
   };
 
   # niri's own default config (resources/default-config.kdl in its source, the
