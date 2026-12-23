@@ -23,7 +23,6 @@ in
   boot.kernelParams = [ "nouveau.atomic=1" ];
 
   hardware.enableRedistributableFirmware = true;
-  hardware.graphics.enable = true;
 
   networking.hostName = "nixos";
   networking.networkmanager.enable = true;
@@ -38,8 +37,6 @@ in
   };
 
   time.timeZone = "America/Montevideo";
-  i18n.defaultLocale = "en_US.UTF-8";
-  console.keyMap = "us";
 
   users.users.lnk0 = {
     isNormalUser = true;
@@ -48,9 +45,6 @@ in
     hashedPasswordFile = "/var/lib/secrets/lnk0.hash";
   };
 
-  programs.dconf.enable = true;
-
-  fonts.enableDefaultPackages = true;
   # JetBrains Mono is fontconfig's monospace: foot and wmenu both ask for
   # "monospace" by default, so neither needs a font setting.
   # sans-serif and serif stay DejaVu
@@ -66,7 +60,6 @@ in
 
   hardware.bluetooth = {
     enable = true;
-    powerOnBoot = true;
     # exposes headset battery level over D-Bus (bluetoothctl info)
     settings.General.Experimental = true;
   };
