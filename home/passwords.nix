@@ -10,12 +10,8 @@
 # The server and the email live in rbw's own config (~/.config/rbw), asked on
 # the first run, so they stay out of git
 let
-  # wmenu as Super+p runs it (home/niri.nix), case-insensitive, 15 lines a list
-  menu = ''
-    menu() {
-      wmenu -i -l 15 -N f9f9fc -n 28242c -M 5e6e8d -m f9f9fc -S 5e6e8d -s f9f9fc "$@"
-    }
-  '';
+  # menu(), wmenu in the colours of pearl
+  inherit (import ./pearl.nix) menu;
 
   # a pinentry for rbw: the pinentry (Assuan) protocol on stdin/stdout, with
   # wmenu as the prompt. What you type shows in clear, by choice: wmenu -P would

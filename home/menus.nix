@@ -4,12 +4,8 @@
 # projects, bookmarks or bluetooth). Clipboard history also has its own key,
 # Super+v (home/niri.nix). All four use the pearl colours of Super+p
 let
-  # wmenu as Super+p runs it (home/niri.nix), case-insensitive, 15 lines a list
-  menu = ''
-    menu() {
-      wmenu -i -l 15 -N f9f9fc -n 28242c -M 5e6e8d -m f9f9fc -S 5e6e8d -s f9f9fc "$@"
-    }
-  '';
+  # menu(), wmenu in the colours of pearl
+  inherit (import ./pearl.nix) menu;
 
   # what cliphist (below) has recorded, newest first; the pick goes back on the
   # clipboard, to paste as usual (Ctrl+Shift+v in Tern)

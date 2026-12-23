@@ -1,6 +1,8 @@
 { pkgs, ... }:
 
 let
+  pearl = import ./pearl.nix;
+
   # records the screen to a dated mp4 in ~/Videos/Recordings, no sound;
   # niri runs it on Super+Ctrl+s (full screen) and Super+Ctrl+Shift+s (region)
   # (home/niri.nix). Either key pressed during a recording stops it.
@@ -36,7 +38,7 @@ let
         region)
           # selection border in the blue of pearl (Tern's theme); slurp exits
           # non-zero on Esc
-          geom=$(slurp -c '#5e6e8dff') || exit 0
+          geom=$(slurp -c '#${pearl.blue}ff') || exit 0
           args=(-g "$geom")
           ;;
         *)

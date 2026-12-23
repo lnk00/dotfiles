@@ -1,6 +1,8 @@
 { pkgs, ... }:
 
 let
+  pearl = import ./pearl.nix;
+
   # the wallpaper (wallhaven 2y9q6x, Monet's haystacks in lavender mist, close to
   # the greys of pearl, 3663x2594)
   wallpaper = pkgs.fetchurl {
@@ -62,8 +64,8 @@ let
             // focused or not, 2 px wide (stock: off, 4 px, orange focused,
             // grey unfocused)
             width 2
-            active-color "#a09ca8"
-            inactive-color "#a09ca8"' \
+            active-color "#${pearl.grey}"
+            inactive-color "#${pearl.grey}"' \
       --replace-fail 'spawn-at-startup "waybar"' '// changed (home/niri.nix): no bar
     // spawn-at-startup "waybar"
 
@@ -85,7 +87,7 @@ let
         Mod+Return { spawn "tern"; }
         // wmenu-run in the colours of pearl, the Tern theme (wmenu has no config file):
         // text #28242c on #f9f9fc, prompt and selection light on blue #5e6e8d
-        Mod+P hotkey-overlay-title="Run a Program: wmenu-run" { spawn "wmenu-run" "-N" "f9f9fc" "-n" "28242c" "-M" "5e6e8d" "-m" "f9f9fc" "-S" "5e6e8d" "-s" "f9f9fc"; }
+        Mod+P hotkey-overlay-title="Run a Program: wmenu-run" { spawn "wmenu-run" "-N" "${pearl.background}" "-n" "${pearl.text}" "-M" "${pearl.blue}" "-m" "${pearl.background}" "-S" "${pearl.blue}" "-s" "${pearl.background}"; }
         // clipboard history (home/menus.nix), Bitwarden passwords (home/passwords.nix)
         Mod+V hotkey-overlay-title="Clipboard History" { spawn "clipboard"; }
         Mod+Shift+P hotkey-overlay-title="Passwords" { spawn "passwords"; }
@@ -128,7 +130,7 @@ let
     // added (home/niri.nix): the overview backdrop in the background of
     // pearl, as Tern and wmenu (stock #262626)
     overview {
-        backdrop-color "#f9f9fc"
+        backdrop-color "#${pearl.background}"
     }
 
     // added (home/niri.nix): every window with rounded corners, its content cut
