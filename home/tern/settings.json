@@ -20,6 +20,7 @@
   "font_family_bold_italic": "JetBrains Mono",
   "ui_font": "JetBrains Mono",
   "code_font": "JetBrains Mono",
+  "tab_activity": true,
   "system_title_bar": true,
   "unfocused_dim": 0,
   "widgets": [
