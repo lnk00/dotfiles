@@ -78,6 +78,7 @@
   "keybinds": {
     "ctrl+alt+shift+/": "search_project",
     "ctrl+alt+shift+f": "open_file",
+    "ctrl+alt+r": "review_changes",
     "ctrl+shift+/": "find",
     "ctrl+shift+down": "scroll_line_down",
     "ctrl+shift+h": "shrink_pane",
@@ -90,6 +91,35 @@
     "ctrl+shift+space": "plugin.alacritty.vi_mode",
     "ctrl+shift+u": "next_tab",
     "ctrl+shift+up": "scroll_line_up",
-    "ctrl+shift+w": "unbind"
+    "ctrl+shift+w": "unbind",
+    "h": [
+      "board.left",
+      "canvas.tool_hand",
+      "notebook.shortcuts",
+      "disasm.op_hex",
+      "git.previous_file"
+    ],
+    "j": [
+      "board.down",
+      "git.next_commit",
+      "git.next_line",
+      "notebook.select_below",
+      "git.next_hunk"
+    ],
+    "k": [
+      "board.up",
+      "canvas.tool_laser",
+      "git.previous_commit",
+      "git.previous_line",
+      "notebook.select_above",
+      "disasm.op_stack_var",
+      "git.previous_hunk"
+    ],
+    "l": [
+      "board.right",
+      "canvas.tool_line",
+      "notebook.line_numbers",
+      "git.next_file"
+    ]
   }
 }
