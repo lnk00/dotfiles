@@ -23,6 +23,8 @@
     foot
     # keyboard mouse, Super+m (home/niri.nix)
     warpd
+    # a second browser, stock; links still open in Ardia (xdg.mimeApps below)
+    chromium
     # wl-paste on PATH: Claude Code reads pasted images through it
     wl-clipboard
     bun
