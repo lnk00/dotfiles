@@ -7,23 +7,26 @@ description: Commit this session's changes to the NixOS dotfiles repo (/etc/nixo
 
 "commit" alone: stop before the push. "push" alone, with nothing to commit: only push.
 
-Plain git, so that it works in Claude Code and in omp.
+## 1. Draft
 
-## 1. Look
+In one JavaScript eval cell (reference: `help://eval/commit`):
 
-```bash
-cd /etc/nixos && git status -sb && git diff HEAD && git log -5 --format='%h %s%n%b'
+```js
+globalThis.d = await commit.draft({ repo: "/etc/nixos" });
+print(await sh("cd /etc/nixos && git status -sb && git log -5 --format='%h %s%n%b'"));
+print(await d.diff({ silent: true }));
 ```
 
-`git diff HEAD` leaves out untracked files: read those too.
-
-- Commit only what this session changed. Any other change, or one you can't place, is
-  the user's: leave it out and name it in the reply.
-- Unrelated changes: one commit each.
+- Commit only what this session changed. Changes the draft lists as unrecorded or
+  someone else's are the user's: leave them out and name them in the reply. The
+  exception is what a program you ran wrote (`nix flake update`, a formatter):
+  `await d.take("<path>")`.
+- Items under Review: `await d.show()`, then take only this session's lines.
+- Unrelated changes: one commit each, with `await d.only("<glob>")` before each.
 - A secret in the diff (token, key, password, `.env`): stop and tell the user.
 - Edited since the last check? Run the cheapest check that covers the edit first. A
   flake doesn't see untracked files: `git add -N <file>` before evaluating.
-- Nothing to commit and nothing to push: say so and stop.
+- Nothing selected and nothing to push: say so and stop.
 
 ## 2. Message
 
@@ -39,25 +42,16 @@ cd /etc/nixos && git status -sb && git diff HEAD && git log -5 --format='%h %s%n
 
 ## 3. Commit
 
-Name the files; never `git add -A`, `git add .` or `git commit -a`.
-
-```bash
-cd /etc/nixos && git add <files> && git diff --cached --stat && git commit -F - <<'MSG'
-<subject>
-
-<body>
-
-<trailer>
-MSG
+```js
+await d.commit("<subject>", { body: "<body>\n\n<trailer>" });
+print(await sh("cd /etc/nixos && git show --stat --format='%h %G? %s%n%b' HEAD"));
 ```
 
-- The index may already hold changes that don't belong in this commit: check the
-  `--cached` stat, and `git restore --staged <file>` takes one out.
-- Only some lines of a file: `git add -p` needs a terminal, so write a patch with just
-  those hunks to a temporary file and `git apply --cached` it. Then read
-  `git diff --cached` before committing. The working tree stays as it is.
-- Commits are signed. If gpg fails or waits for a passphrase, stop and tell the user;
-  never turn signing off.
+- Never build the commit with `git add`, `git commit -a`, `git stash` or `git restore`:
+  the draft leaves the index and the user's work as they are.
+- HEAD moved under the draft: draft again.
+- Commits are signed (`%G?` prints `N` for one that isn't). If gpg fails or waits for
+  a passphrase, stop and tell the user; never turn signing off.
 
 ## 4. Push
 
