@@ -1,0 +1,7 @@
+schema = 1
+id = "diff"
+name = "Diff"
+version = "0.1.0"
+description = "The code under a diff's line cursor stays readable."
+icon = "branch"
+window = "window.luau"

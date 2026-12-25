@@ -56,6 +56,9 @@ in
   # a plugin the same way (tern/files)
   xdg.configFile."tern/plugins/files".source = ./tern/files;
 
+  # a diff's line cursor no longer hides the code under it (tern/diff)
+  xdg.configFile."tern/plugins/diff".source = ./tern/diff;
+
   # settings.json (only what differs from Tern's defaults) is tern/settings.json
   # in this repo, linked where it is rather than copied to the store: Tern's
   # Settings window writes it, and its changes show in git diff. Window sizes
