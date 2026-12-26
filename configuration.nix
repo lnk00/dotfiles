@@ -39,6 +39,12 @@ in
     extraSetFlags = [ "--accept-routes" "--operator=lnk0" ];
   };
 
+  # compressed swap in RAM: there is no swap partition
+  zramSwap.enable = true;
+
+  # no /share/doc (130 MB); man pages stay
+  documentation.doc.enable = false;
+
   time.timeZone = "America/Montevideo";
 
   users.users.lnk0 = {
