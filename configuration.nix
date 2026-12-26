@@ -1,13 +1,5 @@
 { lib, pkgs, ... }:
 
-let
-  # nixpkgs' AppImage sandbox lacks libgpg-error, so Qt's xcb plugin fails and Vial exits at launch
-  vial = pkgs.vial.override {
-    appimageTools = pkgs.appimageTools // {
-      wrapType2 = args: pkgs.appimageTools.wrapType2 (args // { extraPkgs = p: [ p.libgpg-error ]; });
-    };
-  };
-in
 {
   imports = [
     ./hardware-configuration.nix
@@ -106,7 +98,7 @@ in
   programs.nix-ld.enable = true;
 
   # its udev rule hands the Keebart 3w6's hidraw nodes (serial vial:f64c2b3c) to the seat user
-  services.udev.packages = [ vial ];
+  services.udev.packages = [ pkgs.vial ];
 
   # warpd and niri changes here: home-manager uses this pkgs (useGlobalPkgs)
   nixpkgs.overlays = [
