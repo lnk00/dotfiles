@@ -12,7 +12,6 @@
       user.email = "damien@fullenrich.com";
       init.defaultBranch = "main";
       tag.gpgSign = true;
-      gpg.program = "gpg";
       diff.colorMoved = "default";
       diff.algorithm = "histogram";
       # the first push of a new branch sets origin/<branch> as its upstream:
